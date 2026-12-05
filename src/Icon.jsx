@@ -15,6 +15,7 @@ const paths={
  'chevron-up':<path d="m18 15-6-6-6 6"/>,
  'chevron-left':<path d="m15 18-6-6 6-6"/>,
  'chevron-right':<path d="m9 18 6-6-6-6"/>,
+ 'user-round':<><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></>,
  circle:<circle cx="12" cy="12" r="8"/>,
 };
 

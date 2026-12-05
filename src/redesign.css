@@ -1907,3 +1907,185 @@ h2, h3 { font-weight: 650; }
 @media (max-width: 760px) {
   .today-grid .task-card { min-height: 0; }
 }
+
+@keyframes tab-reveal {
+  0% { opacity: 0; transform: translateY(8px); }
+  22% { opacity: 1; transform: translateY(0); }
+  72% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.tab-transition { animation: tab-reveal 420ms ease-in-out both; }
+.account-bar .account-menu-toggle { display: none; }
+
+@media (max-width: 760px) {
+  .app:not(.auth-page) main { padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); }
+  .app:not(.auth-page) header { padding-bottom: 10px; }
+
+  .account-bar {
+    min-height: 42px;
+    gap: 0;
+    padding: 3px 0;
+    border-bottom: 0;
+  }
+  .account-bar .account-summary {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .account-bar .account-avatar {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--surface);
+  }
+  .account-bar .account-summary > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .account-bar .account-summary strong { font-size: 11px; }
+  .account-bar .account-email { display: none; }
+  .account-bar .account-summary small {
+    max-width: 130px;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-bar .account-menu-toggle {
+    display: grid;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text);
+    background: var(--surface);
+  }
+  .account-bar:not([data-menu-open="true"]) > .row-actions { display: none; }
+  .account-bar[data-menu-open="true"] > .row-actions {
+    display: flex;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .app:not(.auth-page) .home-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .app:not(.auth-page) .home-heading .daily-quote-card {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-left-width: 2px;
+  }
+  .app:not(.auth-page) .heading .daily-quote-card .eyebrow {
+    font-size: 8px;
+    letter-spacing: .7px;
+    white-space: nowrap;
+  }
+  .app:not(.auth-page) .home-heading h1 {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app:not(.auth-page) .daily-quote-actions { gap: 2px; }
+  .app:not(.auth-page) .daily-quote-actions button {
+    width: 28px;
+    min-width: 28px;
+    height: 30px;
+    min-height: 30px;
+    font-size: 18px;
+  }
+
+  .app:not(.auth-page) .home-heading .pomodoro-card { padding: 9px 11px; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-heading { margin-bottom: 4px; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-heading h2 { font-size: 13px; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-status { padding: 3px 6px; font-size: 9px; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-center { gap: 9px; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    margin: 0;
+    padding: 3px;
+  }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring strong { font-size: 13px; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring span { display: none; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-summary { min-width: 0; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-step-label { display: none; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-completions { margin: 0 0 2px; font-size: 9px; }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-task {
+    margin: 0;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app:not(.auth-page) .pomodoro-open-hint { margin-top: 4px; font-size: 9px; }
+
+  .app:not(.auth-page) > aside nav {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .app:not(.auth-page) > aside nav button {
+    min-width: 0;
+    min-height: 54px;
+    gap: 2px;
+    padding: 3px 0;
+    font-size: clamp(8px, 2.4vw, 10px);
+  }
+  .app:not(.auth-page) > aside nav button:nth-child(1) { grid-column: 4; grid-row: 1; }
+  .app:not(.auth-page) > aside nav button:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .app:not(.auth-page) > aside nav button:nth-child(3) { grid-column: 2; grid-row: 1; }
+  .app:not(.auth-page) > aside nav button:nth-child(4) { grid-column: 5; grid-row: 1; }
+  .app:not(.auth-page) > aside nav button:nth-child(5) { grid-column: 6; grid-row: 1; }
+  .app:not(.auth-page) > aside nav button:nth-child(6) { grid-column: 7; grid-row: 1; }
+  .app:not(.auth-page) > aside nav button:nth-child(1) svg {
+    width: 36px;
+    height: 36px;
+    padding: 7px;
+    border-radius: 50%;
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .app:not(.auth-page) > aside nav button:nth-child(1).active {
+    color: var(--accent);
+    background: transparent;
+    box-shadow: none;
+  }
+  .app:not(.auth-page) > aside nav button:nth-child(1).active svg { color: var(--accent-ink); }
+  .app:not(.auth-page) > aside nav button:not(:nth-child(1)) span,
+  .app:not(.auth-page) > aside nav button:not(:nth-child(1)) svg {
+    width: 19px;
+    height: 19px;
+  }
+  .app:not(.auth-page) > aside nav button.active:not(:nth-child(1)) { box-shadow: inset 0 2px 0 var(--accent); }
+  .tab-transition { animation-duration: 420ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-transition { animation: none !important; opacity: 0 !important; }
+}
