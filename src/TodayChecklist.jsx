@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {add,date,estimateSleepMinutes,formatTaskTime} from './model';
+import{Icon}from'./Icon';
 
 function formatSleep(minutes){
  if(minutes===null||!Number.isFinite(minutes)||minutes<0)return null;
@@ -134,9 +135,9 @@ export function TodayChecklist({tasks,nextTasks,day,now,locked,editable,onToggle
  }
 
  return <section className="card task-card">
-  <div className="section-title"><div><h2>{editable?'Tarefas de hoje':'Tarefas do dia'}</h2><p className="task-subtitle">Seu plano do dia, com horários e progresso.</p></div>{editable?<button className="primary task-add" disabled={locked} onClick={()=>onEdit(null)}>+ Nova tarefa</button>:<span className="pill">{day.slice(8,10)}/{day.slice(5,7)}</span>}</div>
-  {editable&&<div className="task-highlights">{sleep!==null&&<span className="sleep-badge" title="Intervalo entre o fim da última tarefa de hoje e o início da primeira de amanhã"><span aria-hidden="true">☾</span>Descanso estimado: <strong>{sleep}</strong> até {nextDay}</span>}<div id="task-notifications"/></div>}
-  {!tasks.length?<div className="empty"><span>☀</span><h3>Sem tarefas hoje</h3><p>Adicione sua primeira tarefa.</p><button className="quiet" onClick={onManage}>Ver tarefas</button></div>:<div className="task-list" role="list">
+  <div className="section-title"><div><h2>{editable?'Tarefas de hoje':'Tarefas do dia'}</h2><p className="task-subtitle">Seu plano do dia, com horários e progresso.</p></div>{editable?<button className="primary task-add" disabled={locked} onClick={()=>onEdit(null)}><Icon name="plus"/> Nova tarefa</button>:<span className="pill">{day.slice(8,10)}/{day.slice(5,7)}</span>}</div>
+  {editable&&<div className="task-highlights">{sleep!==null&&<span className="sleep-badge" title="Intervalo entre o fim da última tarefa de hoje e o início da primeira de amanhã"><Icon name="moon"/>Descanso estimado: <strong>{sleep}</strong> até {nextDay}</span>}<div id="task-notifications"/></div>}
+  {!tasks.length?<div className="empty"><span><Icon name="sun"/></span><h3>Sem tarefas hoje</h3><p>Adicione sua primeira tarefa.</p><button className="quiet" onClick={onManage}>Ver tarefas</button></div>:<div className="task-list" role="list">
    {canReorder&&tasks.length>1&&<p className="task-reorder-hint">Arraste uma tarefa para reordenar; no celular, mantenha pressionado o ícone.</p>}
    {orderedTasks.map((task,index)=><div className={`task ${task.done?'done':''} ${dragOver===task.id?'drag-over':''} ${dragging===task.id?'is-dragging':''}`} key={task.id} data-task-id={task.id} role="listitem" draggable={canReorder&&tasks.length>1} onDragStart={event=>startNativeDrag(event,task.id)} onDragOver={event=>dragOverTask(event,task.id)} onDrop={event=>dropOnTask(event,task.id)} onDragEnd={finishNativeDrag}>
     <label className="task-main"><input type="checkbox" checked={task.done} disabled={day>now||locked} onChange={()=>onToggle(day,task.id)}/><span className="task-copy"><span className="task-title-line"><strong className="task-name">{task.name}</strong>{(task.time||task.endTime)&&<time className="task-time" dateTime={task.time||undefined}>{formatTaskTime(task.time,task.endTime)}</time>}</span>{task.description&&<span className="task-description">{task.description}</span>}<small>{task.done?'Concluída':'Toque para concluir'}</small></span></label>

@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import{Icon}from'./Icon';
 
 const modes=[
  {id:'focus',label:'Foco'},
@@ -127,7 +128,7 @@ export function PomodoroPanel({
    {(status==='running'||status==='paused')&&<button type="button" className="quiet" disabled={locked} onClick={onStop}>Parar</button>}
    {session&&<button type="button" className="quiet pomodoro-delete" disabled={locked} onClick={onClear}>Excluir</button>}
   </div>}
-  {compact&&<span className="pomodoro-open-hint">Toque para abrir <span aria-hidden="true">→</span></span>}
+  {compact&&<span className="pomodoro-open-hint">Toque para abrir <Icon name="chevron-right"/></span>}
   {status==='finished'&&<p className="pomodoro-complete" role="status">{completionMessage(session?.mode||config.mode)}</p>}
   {!compact&&<div className="pomodoro-settings">
    <label className="field pomodoro-task-select">Associar tarefa (opcional)
