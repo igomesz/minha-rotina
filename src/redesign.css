@@ -1675,7 +1675,9 @@ h2, h3 { font-weight: 650; }
 .account-bar .account-menu-toggle { display: none; }
 
 @media (max-width: 760px) {
-  .app:not(.auth-page) main { padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); }
+  .app:not(.auth-page) main {
+    padding: calc(16px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
   .app:not(.auth-page) header { padding-bottom: 10px; }
 
   .account-bar {
@@ -2420,5 +2422,26 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
   }
   .app:not(.auth-page) .pomodoro-compact .pomodoro-ring strong {
     font-size: clamp(36px, 10vw, 44px);
+  }
+}
+
+@media (max-width: 760px) {
+  .app.pomodoro-focus-screen:not(.auth-page) > aside nav button.active:not(:nth-child(1)) {
+    color: var(--color-focus-paper);
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .app.pomodoro-focus-screen:not(.auth-page) > aside nav button.active:not(:nth-child(1)):hover {
+    color: var(--color-focus-paper);
+    background: transparent;
+  }
+  .app.pomodoro-focus-screen:not(.auth-page) > aside nav button.active:not(:nth-child(1)) svg {
+    width: 29px;
+    height: 29px;
+    padding: 5px;
+    border-radius: 50%;
+    color: var(--pomodoro-focus);
+    background: var(--color-focus-paper);
   }
 }
