@@ -48,6 +48,39 @@ export function dailyQuote(day,offset=0) {
 }
 export function score(state,day) { const list=scheduled(state,day); return list.length?100*list.filter(t=>t.done).length/list.length:null; }
 export function average(state,list,cutoff=today()) { const values=list.filter(d=>d<=cutoff).map(d=>score(state,d)).filter(v=>v!==null); return values.length?values.reduce((a,b)=>a+b,0)/values.length:null; }
+export function completionStreaks(state,through=today()) {
+ const start=add(through,-3649),activity=new Map();
+ for(const task of state.tasks){
+  const taskEnd=task.archivedFrom?add(task.archivedFrom,-1):through;
+  for(let index=0;index<task.versions.length;index++){
+   const version=task.versions[index];
+   if(version.from>through)break;
+   const from=version.from<start?start:version.from;
+   const nextVersion=task.versions[index+1]?.from;
+   let to=nextVersion&&nextVersion<=through?add(nextVersion,-1):through;
+   if(taskEnd<to)to=taskEnd;
+   if(from>to)continue;
+   for(const weekday of version.days){
+    const first=add(from,(weekday-date(from).getDay()+7)%7);
+    for(let day=first;day<=to;day=add(day,7)){
+     const count=activity.get(day)||{scheduled:0,completed:0};
+     count.scheduled++;
+     if(state.done[`${day}:${task.id}`])count.completed++;
+     activity.set(day,count);
+    }
+   }
+  }
+ }
+ let current=0,best=0,run=0;
+ for(const day of days(start,through)){
+  const count=activity.get(day);
+  if(!count)continue;
+  if(count.completed===count.scheduled){run++;best=Math.max(best,run);}
+  else run=0;
+ }
+ current=run;
+ return {current,best};
+}
 export function revise(task,name,weekdays,day=today(),description=task.versions.at(-1).description||'',time=task.versions.at(-1).time||'',effectiveFrom=day,endTime=task.versions.at(-1).endTime||'') { return {...task,versions:[...task.versions.filter(v=>v.from<effectiveFrom),{from:effectiveFrom,name,description,days:weekdays,time:time||'',endTime:endTime||''}]}; }
 export function reviseTask(task,fields,day=today()) { const active=task.versions.filter(version=>version.from<=day).at(-1),current=active||task.versions.find(version=>version.from>day);const name=fields.name,weekdays=fields.days,description=fields.description===undefined?current.description||'':fields.description,time=fields.time===undefined?current.time||'':fields.time,endTime=fields.endTime===undefined?current.endTime||'':fields.endTime,scheduleChanged=weekdays.length!==current.days.length||weekdays.some(value=>!current.days.includes(value)),otherChanges=name!==current.name||description!==(current.description||'')||time!==(current.time||'')||endTime!==(current.endTime||'');if(!active)return revise(task,name,weekdays,day,description,time,current.from,endTime);if(scheduleChanged&&otherChanges){const updated=revise(task,name,current.days,day,description,time,day,endTime);return revise(updated,name,weekdays,day,description,time,add(day,1),endTime);}if(scheduleChanged)return revise(task,name,weekdays,day,description,time,add(day,1),endTime);return revise(task,name,weekdays,day,description,time,day,endTime); }
 export const empty=()=>({version:1,tasks:[],done:{},labels:{},order:{},pomodoro:defaultPomodoro()});

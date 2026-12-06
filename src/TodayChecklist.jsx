@@ -32,6 +32,9 @@ export function TodayChecklist({tasks,nextTasks,day,now,locked,editable,onToggle
  onReorderRef.current=onReorder;
  const sleepMinutes=day===now?estimateSleepMinutes(tasks,nextTasks):null;
  const sleep=sleepMinutes===null?null:formatSleep(sleepMinutes);
+ const completedCount=tasks.filter(task=>task.done).length;
+ const remainingCount=tasks.length-completedCount;
+ const taskSummary=tasks.length?(editable&&day===now?remainingCount?`Faltam ${remainingCount} ${remainingCount===1?'tarefa':'tarefas'}`:'Tudo concluído':`${completedCount} de ${tasks.length} concluídas`):'';
  const nextDay=['domingo','segunda','terça','quarta','quinta','sexta','sábado'][date(add(day,1)).getDay()];
  const orderedTasks=dragOrder?dragOrder.map(id=>tasks.find(task=>task.id===id)).filter(Boolean):tasks;
 
@@ -70,7 +73,7 @@ export function TodayChecklist({tasks,nextTasks,day,now,locked,editable,onToggle
  }
 
  return <section className={`card task-card${compact?' compact-mode':''}`}>
-  <div className="section-title"><div><h2>{editable?'Tarefas de hoje':'Tarefas do dia'}</h2><p className="task-subtitle">Seu plano do dia, com horários e progresso.</p></div>{editable?<div className="task-heading-actions"><button type="button" className="quiet compact-mode-toggle" aria-label={compact?'Desativar modo compacto':'Ativar modo compacto'} title={compact?'Desativar modo compacto':'Ativar modo compacto'} aria-pressed={compact} onClick={()=>setCompact(value=>!value)}><Icon name="grid-2x2"/></button><div className="task-add-column"><button className="primary task-add" disabled={locked} onClick={()=>onEdit(null)}><Icon name="plus"/> Nova tarefa</button><div id="task-notifications"/></div></div>:<span className="pill">{day.slice(8,10)}/{day.slice(5,7)}</span>}</div>
+  <div className="section-title"><div><h2>{editable?'Tarefas de hoje':'Tarefas do dia'}</h2>{taskSummary&&<p className={`task-subtitle ${editable&&day===now?remainingCount?'is-pending':'is-complete':'is-history'}`}>{taskSummary}</p>}</div>{editable?<div className="task-heading-actions"><button type="button" className="quiet compact-mode-toggle" aria-label={compact?'Desativar modo compacto':'Ativar modo compacto'} title={compact?'Desativar modo compacto':'Ativar modo compacto'} aria-pressed={compact} onClick={()=>setCompact(value=>!value)}><Icon name="grid-2x2"/></button><div className="task-add-column"><button className="primary task-add" disabled={locked} onClick={()=>onEdit(null)}><Icon name="plus"/> Nova tarefa</button><div id="task-notifications"/></div></div>:<span className="pill">{day.slice(8,10)}/{day.slice(5,7)}</span>}</div>
   {editable&&sleep!==null&&<div className="task-highlights"><span className="sleep-badge" title="Intervalo entre o fim da última tarefa de hoje e o início da primeira de amanhã"><Icon name="moon"/>Descanso estimado: <strong>{sleep}</strong> até {nextDay}</span></div>}
   {!tasks.length?<div className="empty"><span><Icon name="sun"/></span><h3>Sem tarefas hoje</h3><p>Adicione sua primeira tarefa.</p><button className="quiet" onClick={onManage}>Ver tarefas</button></div>:<div className="task-list" role="list">
    {canReorder&&tasks.length>1&&<p className="task-reorder-hint">Arraste uma tarefa para reordenar.</p>}
