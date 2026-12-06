@@ -1092,6 +1092,13 @@ nav button:hover, .quiet:hover { background: var(--surface-raised); }
   box-shadow: 0 0 18px color-mix(in srgb, var(--color-ritual-orange) 14%, transparent);
   text-shadow: none;
 }
+.month-tile strong { align-self: flex-start; }
+.stat-strip strong.no-data, .month-tile strong.no-data {
+  color: var(--muted) !important;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
 .day, .calendar-cell .day {
   border-color: var(--border);
   background: var(--surface-raised);

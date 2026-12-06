@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import{Icon}from'./Icon';
 import {NotificationBell} from './NotificationBell';
+export {playPomodoroSound,unlockPomodoroAudio} from './pomodoro-audio';
 
 const modes=[
  {id:'focus',label:'Foco'},
@@ -12,37 +13,6 @@ const durationFields=[
  {id:'shortBreak',label:'Pausa curta'},
  {id:'longBreak',label:'Pausa longa'}
 ];
-
-let audioContext=null;
-
-export async function unlockPomodoroAudio(){
- const AudioContextType=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextType)return;
- try{
-  audioContext=audioContext||new AudioContextType();
-  if(audioContext.state==='suspended')await audioContext.resume();
- }catch(error){
-  console.warn('Não foi possível preparar o alerta sonoro do Pomodoro.',error);
- }
-}
-
-export function playPomodoroSound(){
- if(!audioContext||audioContext.state!=='running')return;
- try{
-  const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
-  oscillator.type='sine';
-  oscillator.frequency.value=660;
-  gain.gain.setValueAtTime(0.0001,audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.18,audioContext.currentTime+0.03);
-  gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+0.55);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime+0.56);
- }catch(error){
-  console.warn('Não foi possível reproduzir o alerta sonoro do Pomodoro.',error);
- }
-}
 
 function formatClock(seconds){
  const safeSeconds=Math.max(0,Math.ceil(seconds));
