@@ -16,6 +16,8 @@ const paths={
  'chevron-left':<path d="m15 18-6-6 6-6"/>,
  'chevron-right':<path d="m9 18 6-6-6-6"/>,
  'user-round':<><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></>,
+ users:<><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
+ copy:<><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,
  'bell':<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
  'bell-off':<><path d="M10 21h4M18 8a6 6 0 0 0-9.5-4.8M6 8c0 3.2-.6 5-1.6 6.2M3 3l18 18"/><path d="M7 17h14c0-2-3-2-3-9"/></>,
  'grid-2x2':<><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></>,

@@ -16,6 +16,7 @@ Aplicativo web pessoal para acompanhar a rotina do dia a dia: marque as tarefas 
 - **Datas importantes:** adicionar, editar e remover várias etiquetas por dia, com horário opcional e sincronização na nuvem.
 - **Urgência das etiquetas:** vermelho para alta, amarelo para média e verde para baixa; etiquetas antigas continuam compatíveis.
 - **Conta própria:** login por e-mail e senha, com os dados na nuvem. O que é marcado no celular aparece no computador.
+- **Amigos:** envie e aceite solicitações por nome de usuário, e-mail ou código de convite. Amigos veem apenas percentuais de conclusão, sequências, horas de Pomodoro e um resumo mensal; tarefas e seus nomes continuam privados também no banco de dados.
 - **Notificações:** com permissão, avisa sobre tarefas próximas, a nota “Importante hoje” ao abrir o app no dia e o fim de etapas do Pomodoro. As mensagens são genéricas para não expor nomes, horários ou notas na tela bloqueada. Sons e notificações dependem do app estar aberto ou recentemente em segundo plano; não há alarmes garantidos com o navegador fechado ou o celular bloqueado por muito tempo.
 - **Instalável (PWA):** pode ser adicionado à tela inicial do celular e abre como um aplicativo. Notificações diárias com o app fechado exigiriam Web Push e um gatilho de servidor agendado, não incluídos nesta versão.
 - **Compartilhamento:** use o botão de compartilhar; se o navegador não oferecer essa opção, o link é copiado.
@@ -37,7 +38,7 @@ Aplicativo web pessoal para acompanhar a rotina do dia a dia: marque as tarefas 
    npm install
    ```
 2. Copie o arquivo `.env.example` para `.env` e preencha com as credenciais públicas do seu projeto Supabase.
-3. Execute (ou reexecute) `supabase/setup.sql` no SQL Editor do Supabase para habilitar o histórico de foco. A atualização é aditiva e preserva os dados da rotina.
+3. Execute (ou reexecute) `supabase/setup.sql` no SQL Editor do Supabase para habilitar o histórico de foco e os recursos de amizade. A atualização é aditiva e preserva os dados da rotina.
 4. Inicie o servidor de desenvolvimento:
    ```bash
    npm run dev
