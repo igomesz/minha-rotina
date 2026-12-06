@@ -70,13 +70,14 @@ export function PomodoroPanel({
 
  function openFromCard(event){
   if(event.type==='keydown'){
+    if(event.target!==event.currentTarget)return;
    if(event.key!=='Enter'&&event.key!==' ')return;
    event.preventDefault();
   }
   onOpen?.();
  }
 
- return <section className={`card pomodoro-card${compact?' pomodoro-compact':''}${status==='finished'?' is-finished':''}${displayMode==='focus'?' pomodoro-focus':' pomodoro-break'}`} aria-label={compact?'Abrir Pomodoro':'Pomodoro'} role={compact?'link':undefined} tabIndex={compact?0:undefined} onClick={compact?openFromCard:undefined} onKeyDown={compact?openFromCard:undefined}>
+ return <section className={`card pomodoro-card${compact?' pomodoro-compact':''}${status==='finished'?' is-finished':''}${displayMode==='focus'?' pomodoro-focus':' pomodoro-break'}`} aria-label={compact?'Pomodoro. Toque para abrir o timer completo.':'Pomodoro'} role={compact?'group':undefined} tabIndex={compact?0:undefined} onClick={compact?openFromCard:undefined} onKeyDown={compact?openFromCard:undefined}>
   <div className="pomodoro-heading">
    <div><h2>Pomodoro</h2>{!compact&&<p className="pomodoro-description">Alterne períodos de foco e pausas no seu ritmo.</p>}</div>
    <span className={`pomodoro-status status-${status}`}>{status==='running'?'Em andamento':status==='paused'?'Pausado':status==='finished'?'Concluído':'Pronto'}</span>
@@ -101,6 +102,11 @@ export function PomodoroPanel({
    {status==='running'?<button type="button" className="primary" disabled={locked} onClick={onPause}>Pausar</button>:status==='paused'?<button type="button" className="primary" disabled={locked} onClick={onResume}>Retomar</button>:<button type="button" className="primary" disabled={locked} onClick={onStart}>Iniciar</button>}
    {(status==='running'||status==='paused')&&<button type="button" className="quiet" disabled={locked} onClick={onStop}>Parar</button>}
    {session&&<button type="button" className="quiet pomodoro-delete" disabled={locked} onClick={onClear}>Excluir</button>}
+  </div>}
+  {compact&&session&&<div className="pomodoro-compact-controls" onClick={event=>event.stopPropagation()} onKeyDown={event=>event.stopPropagation()}>
+   {status==='running'&&<button type="button" className="quiet" aria-label="Pausar Pomodoro" disabled={locked} onClick={onPause}>Pausar</button>}
+   {status==='paused'&&<button type="button" className="quiet" aria-label="Retomar Pomodoro" disabled={locked} onClick={onResume}>Continuar</button>}
+   <button type="button" className="quiet danger" aria-label="Excluir sessão do Pomodoro" disabled={locked} onClick={onClear}>Excluir</button>
   </div>}
   {compact&&<span className="pomodoro-open-hint">Toque para abrir <Icon name="chevron-right"/></span>}
   {status==='finished'&&<p className="pomodoro-complete" role="status">{completionMessage(session?.mode||config.mode)}</p>}

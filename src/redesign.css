@@ -890,7 +890,7 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --palette-paper: var(--color-forest-mist);
   --ocean-blue: var(--color-forest-deep);
   --font-body: "Inter", sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
+  --font-display: "Outfit", sans-serif;
   font-family: var(--font-body);
 }
 
@@ -2294,4 +2294,78 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
   .app:not(.auth-page) .task-card .task:hover,
   .app:not(.auth-page) .month-tile:hover,
   .app:not(.auth-page) .pomodoro-compact:hover { transform: none; }
+}
+
+.stat-strip strong, .achievement, .month-tile strong {
+  color: var(--color-forest-shadow) !important;
+  background: var(--color-forest-mist);
+}
+.stat-strip strong.no-data, .month-tile strong.no-data {
+  color: var(--muted) !important;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.calendar .calendar-cell .label-shortcut svg { width: 12px; height: 12px; }
+
+@media (max-width: 760px) {
+  .app:not(.auth-page) .home-heading .daily-quote-card {
+    min-height: 58px;
+    gap: 8px 10px;
+    padding: 9px 12px;
+  }
+  .app:not(.auth-page) .heading .daily-quote-card .eyebrow {
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .app:not(.auth-page) .home-heading h1 {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: clip;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .app:not(.auth-page) .account-bar .account-summary > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.2;
+  }
+  .app:not(.auth-page) .account-bar .account-summary strong { font-size: 12px; }
+  .app:not(.auth-page) .account-bar .account-summary small {
+    max-width: 160px;
+    font-size: 10px;
+  }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring {
+    width: 82px;
+    height: 82px;
+    flex-basis: 82px;
+    padding: 5px;
+  }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring strong { font-size: 20px; }
+  .app:not(.auth-page) .pomodoro-compact-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .app:not(.auth-page) .pomodoro-compact-controls button {
+    min-width: 0;
+    min-height: 32px;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .app:not(.auth-page) .calendar .calendar-cell .label-shortcut svg {
+    width: 11px;
+    height: 11px;
+  }
 }
