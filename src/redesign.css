@@ -869,6 +869,7 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --color-forest-deep: #243F3D;
   --color-forest-sage: #476664;
   --color-forest-mist: #D3E2DE;
+  --color-forest-highlight: #72D6B2;
   --color-ritual-orange: #F95831;
   --color-focus-paper: #FFFFFF;
   --color-black-pearl: var(--color-forest-shadow);
@@ -879,8 +880,8 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --color-off-white: var(--color-forest-mist);
   --color-pearl-muted: color-mix(in srgb, var(--color-forest-mist) 66%, var(--color-forest-sage));
   --color-turquoise-sea: var(--color-forest-mist);
-  --color-flush-orange: var(--color-ritual-orange);
-  --color-urgency-high: var(--color-ritual-orange);
+  --color-flush-orange: var(--color-forest-highlight);
+  --color-urgency-high: var(--color-forest-highlight);
   --color-urgency-medium: var(--color-forest-sage);
   --color-urgency-low: var(--color-forest-mist);
   --palette-slate-light: var(--color-forest-mist);
@@ -913,17 +914,17 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --tag: var(--color-forest-mist);
   --tag-wash: color-mix(in srgb, var(--tag) 8%, transparent);
   --danger: var(--color-ritual-orange);
-  --focus: var(--color-ritual-orange);
-  --score-low: var(--color-ritual-orange);
+  --focus: var(--color-forest-highlight);
+  --score-low: var(--color-forest-highlight);
   --score-mid: var(--color-forest-sage);
   --score-high: var(--color-forest-mist);
   --success: var(--color-forest-mist);
   --success-wash: color-mix(in srgb, var(--success) 10%, transparent);
-  --gold: var(--color-ritual-orange);
+  --gold: var(--color-forest-highlight);
   --success-ink: var(--color-forest-shadow);
-  --primary-bg: var(--color-ritual-orange);
+  --primary-bg: var(--color-forest-highlight);
   --primary-text: var(--color-forest-shadow);
-  --primary-hover: color-mix(in srgb, var(--color-ritual-orange) 84%, white);
+  --primary-hover: color-mix(in srgb, var(--color-forest-highlight) 84%, white);
   --pomodoro-focus: var(--color-ritual-orange);
   --card-radius: 24px;
   --card-shadow: 0 12px 32px color-mix(in srgb, var(--color-forest-shadow) 35%, transparent);
@@ -966,19 +967,19 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --tag-wash: color-mix(in srgb, var(--tag) 8%, transparent);
   --danger: var(--color-ritual-orange);
   --focus: var(--color-forest-deep);
-  --score-low: var(--color-ritual-orange);
+  --score-low: var(--color-forest-highlight);
   --score-mid: var(--color-forest-sage);
   --score-high: var(--color-forest-deep);
   --success: var(--color-forest-deep);
   --success-wash: color-mix(in srgb, var(--success) 10%, transparent);
-  --gold: var(--color-ritual-orange);
+  --gold: var(--color-forest-highlight);
   --success-ink: var(--color-forest-mist);
-  --primary-bg: var(--color-ritual-orange);
+  --primary-bg: var(--color-forest-highlight);
   --primary-text: var(--color-forest-shadow);
-  --primary-hover: color-mix(in srgb, var(--color-ritual-orange) 84%, white);
+  --primary-hover: color-mix(in srgb, var(--color-forest-highlight) 84%, white);
   --pomodoro-focus: var(--color-ritual-orange);
   --card-shadow: 0 8px 24px color-mix(in srgb, var(--color-forest-shadow) 10%, transparent);
-  --color-urgency-high: var(--color-ritual-orange);
+  --color-urgency-high: var(--color-forest-highlight);
   --color-urgency-medium: var(--color-forest-deep);
   --color-urgency-low: var(--color-forest-sage);
 }
@@ -2298,7 +2299,7 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
 
 .stat-strip strong, .achievement, .month-tile strong {
   color: var(--color-forest-shadow) !important;
-  background: var(--color-forest-mist);
+  background: var(--color-forest-highlight);
 }
 .stat-strip strong.no-data, .month-tile strong.no-data {
   color: var(--muted) !important;
@@ -2307,6 +2308,27 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
   padding: 0;
 }
 .calendar .calendar-cell .label-shortcut svg { width: 12px; height: 12px; }
+.task-subtitle.is-pending, .progress-streak strong,
+.pomodoro-study-period:first-child strong, .pomodoro-study-period:last-child strong {
+  color: var(--color-forest-shadow);
+  background: var(--color-forest-highlight);
+}
+.pomodoro-compact.pomodoro-focus { --pomodoro-focus: var(--color-forest-highlight); }
+.pomodoro-compact-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pomodoro-compact-controls button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.2;
+}
 
 @media (max-width: 760px) {
   .app:not(.auth-page) .home-heading .daily-quote-card {
@@ -2323,8 +2345,8 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
     display: -webkit-box;
     overflow: hidden;
     color: var(--text);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
     line-height: 1.35;
     text-overflow: clip;
     white-space: normal;
@@ -2334,8 +2356,8 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
   .app:not(.auth-page) .account-bar .account-summary > div {
     align-items: flex-start;
     flex-direction: column;
-    gap: 1px;
-    line-height: 1.2;
+    gap: 4px;
+    line-height: 1.3;
   }
   .app:not(.auth-page) .account-bar .account-summary strong { font-size: 12px; }
   .app:not(.auth-page) .account-bar .account-summary small {
@@ -2343,29 +2365,14 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
     font-size: 10px;
   }
   .app:not(.auth-page) .pomodoro-compact .pomodoro-ring {
-    width: 82px;
-    height: 82px;
-    flex-basis: 82px;
+    width: 92px;
+    height: 92px;
+    flex-basis: 92px;
     padding: 5px;
   }
-  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring strong { font-size: 20px; }
-  .app:not(.auth-page) .pomodoro-compact-controls {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .app:not(.auth-page) .pomodoro-compact-controls button {
-    min-width: 0;
-    min-height: 32px;
-    padding: 5px 9px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 11px;
-    line-height: 1.2;
-  }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring strong { font-size: 24px; }
   .app:not(.auth-page) .calendar .calendar-cell .label-shortcut svg {
-    width: 11px;
-    height: 11px;
+    width: 9px;
+    height: 9px;
   }
 }

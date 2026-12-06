@@ -103,10 +103,11 @@ export function PomodoroPanel({
    {(status==='running'||status==='paused')&&<button type="button" className="quiet" disabled={locked} onClick={onStop}>Parar</button>}
    {session&&<button type="button" className="quiet pomodoro-delete" disabled={locked} onClick={onClear}>Excluir</button>}
   </div>}
-  {compact&&session&&<div className="pomodoro-compact-controls" onClick={event=>event.stopPropagation()} onKeyDown={event=>event.stopPropagation()}>
+  {compact&&(session||status==='idle')&&<div className="pomodoro-compact-controls" role="group" aria-label="Controles do Pomodoro" onClick={event=>event.stopPropagation()} onKeyDown={event=>event.stopPropagation()}>
+   {status==='idle'&&<button type="button" className="quiet" aria-label="Iniciar Pomodoro" disabled={locked} onClick={onStart}>Iniciar</button>}
    {status==='running'&&<button type="button" className="quiet" aria-label="Pausar Pomodoro" disabled={locked} onClick={onPause}>Pausar</button>}
    {status==='paused'&&<button type="button" className="quiet" aria-label="Retomar Pomodoro" disabled={locked} onClick={onResume}>Continuar</button>}
-   <button type="button" className="quiet danger" aria-label="Excluir sessão do Pomodoro" disabled={locked} onClick={onClear}>Excluir</button>
+   {session&&<button type="button" className="quiet danger" aria-label="Excluir sessão do Pomodoro" disabled={locked} onClick={onClear}>Excluir</button>}
   </div>}
   {compact&&<span className="pomodoro-open-hint">Toque para abrir <Icon name="chevron-right"/></span>}
   {status==='finished'&&<p className="pomodoro-complete" role="status">{completionMessage(session?.mode||config.mode)}</p>}
