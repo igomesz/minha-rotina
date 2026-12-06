@@ -9,8 +9,10 @@ import {ActivityPanel} from './ActivityPanel';
 import {AccountGate,AccountBar} from './Account';
 import {useRoutineStore} from './useRoutineStore';
 import {TodayChecklist} from './TodayChecklist';
-import {PomodoroPanel,playPomodoroSound,unlockPomodoroAudio} from './Pomodoro';
+import {PomodoroPanel,PomodoroStudySummary,playPomodoroSound,unlockPomodoroAudio} from './Pomodoro';
 import {pomodoroDay,readPomodoroHistory,recordPomodoroCompletion} from './pomodoro-history';
+import {createPomodoroStudyStore,emptyPomodoroStudyStats,readLocalPomodoroStudyStats,recordLocalPomodoroFocus} from './pomodoro-study';
+import {supabase} from './supabase';
 import{Icon}from'./Icon';
 import {TodayDateTime} from './TodayDateTime';
 import {TaskIconPicker} from './TaskIconPicker';
@@ -18,6 +20,13 @@ const weekdays=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const fmt=(s,opts={day:'numeric',month:'long'})=>{const label=date(s).toLocaleDateString('pt-BR',opts);return opts.month==='long'&&opts.year==='numeric'?label.charAt(0).toLocaleUpperCase('pt-BR')+label.slice(1):label;};
 const pct=n=>n===null?'—':`${Math.round(n)}%`;
 const color=n=>n===null?'var(--muted)':'var(--success)';
+const POMODORO_NOTIFICATIONS_KEY='minha-rotina-pomodoro-notifications-enabled';
+function readPomodoroNotificationsEnabled(){
+ try{
+  const saved=localStorage.getItem(POMODORO_NOTIFICATIONS_KEY);
+  return saved===null?typeof Notification!=='undefined'&&Notification.permission==='granted':saved==='true';
+ }catch{return typeof Notification!=='undefined'&&Notification.permission==='granted';}
+}
 function App({user}){
  const {state,error,setError,ready,busy,locked,save,refresh,syncStatus}=useRoutineStore(user);
  const [endTime,setEndTime]=useState('');
@@ -25,6 +34,10 @@ function App({user}){
  const [tab,setTab]=useState('Hoje'),[now,setNow]=useState(today()),[selected,setSelected]=useState(today()),[anchor,setAnchor]=useState(today()),[editing,setEditing]=useState(null),[editingForToday,setEditingForToday]=useState(false),[name,setName]=useState(''),[description,setDescription]=useState(''),[time,setTime]=useState(''),[chosen,setChosen]=useState([1,2,3,4,5]),[notice,setNotice]=useState(''),[light,setLight]=useState(false),[showArchived,setShowArchived]=useState(false),[weekExpanded,setWeekExpanded]=useState(true),[labelOpen,setLabelOpen]=useState(false),[labelDate,setLabelDate]=useState(today());
  const [pomodoroNow,setPomodoroNow]=useState(Date.now());
  const [pomodoroCompletions,setPomodoroCompletions]=useState([]);
+ const [pomodoroStudyStats,setPomodoroStudyStats]=useState(emptyPomodoroStudyStats);
+ const [pomodoroStudyLoading,setPomodoroStudyLoading]=useState(true);
+ const [pomodoroStudyError,setPomodoroStudyError]=useState('');
+ const [pomodoroNotificationsEnabled,setPomodoroNotificationsEnabled]=useState(readPomodoroNotificationsEnabled);
  const [notificationPermission,setNotificationPermission]=useState(()=>typeof Notification==='undefined'?'unsupported':Notification.permission);
  const [showLaunch,setShowLaunch]=useState(false),[transitionTab,setTransitionTab]=useState('');
  const [quoteOffset,setQuoteOffset]=useState(0);
@@ -35,16 +48,91 @@ function App({user}){
  const pomodoroRemaining=pomodoroStatus==='running'?Math.max(0,Math.ceil((pomodoroSession.endsAt-pomodoroNow)/1000)):pomodoroStatus==='paused'?pomodoroSession.remainingSeconds:pomodoroStatus==='finished'?0:pomodoro.durations[pomodoro.mode]*60;
  const pomodoroTasks=state.tasks.filter(task=>!task.archivedFrom||task.archivedFrom>now).map(task=>({id:task.id,name:task.versions.filter(version=>version.from<=now).at(-1)?.name||task.versions.at(-1).name}));
  const pomodoroTaskName=pomodoroTasks.find(task=>task.id===(pomodoroSession?.taskId||pomodoro.taskId))?.name||'';
+ async function persistPomodoroFocus(session,completedAt){
+  const store=user?createPomodoroStudyStore(supabase):null;
+  try{
+   if(store)await store.record(session,completedAt);
+   else recordLocalPomodoroFocus(localStorage,user?.id,session,completedAt);
+  }catch{
+   setPomodoroStudyError('O foco foi concluído, mas não foi possível salvar o tempo de estudo. Tente novamente ao atualizar o app.');
+   return;
+  }
+  try{
+   const stats=store?await store.read():readLocalPomodoroStudyStats(localStorage,user?.id);
+   setPomodoroStudyStats(stats);
+   setPomodoroStudyError('');
+  }catch{
+   setPomodoroStudyError('O foco foi salvo, mas não foi possível atualizar os totais. Atualize os dados e tente novamente.');
+  }
+ }
  useEffect(()=>{const t=setInterval(()=>setNow(today()),30000);return()=>clearInterval(t);},[]);
  useEffect(()=>setQuoteOffset(0),[now]);
  useEffect(()=>{try{setPomodoroCompletions(readPomodoroHistory(localStorage,user?.id,now));}catch{setError('A contagem local do Pomodoro n\u00e3o p\u00f4de ser lida.');}},[now,user?.id]);
+ useEffect(()=>{
+  let active=true;
+  const store=user?createPomodoroStudyStore(supabase):null;
+  const refreshStats=async()=>{
+   try{
+    const stats=store?await store.read():readLocalPomodoroStudyStats(localStorage,user?.id);
+    if(active){setPomodoroStudyStats(stats);setPomodoroStudyError('');}
+   }catch{
+    if(active)setPomodoroStudyError('Não foi possível carregar o tempo de estudo. Atualize os dados e tente novamente.');
+   }finally{
+    if(active)setPomodoroStudyLoading(false);
+   }
+  };
+  void refreshStats();
+  const onFocus=async()=>{
+   if(document.hidden)return;
+   await refreshStats();
+   if(pomodoroStatus==='finished'&&pomodoroSession?.mode==='focus')await persistPomodoroFocus(pomodoroSession,pomodoroSession.endsAt||Date.now());
+  };
+  const interval=store?window.setInterval(()=>{if(!document.hidden)void refreshStats();},30000):null;
+  window.addEventListener('focus',onFocus);
+  window.addEventListener('online',onFocus);
+  document.addEventListener('visibilitychange',onFocus);
+  return()=>{
+   active=false;
+   if(interval!==null)window.clearInterval(interval);
+   window.removeEventListener('focus',onFocus);
+   window.removeEventListener('online',onFocus);
+   document.removeEventListener('visibilitychange',onFocus);
+  };
+ },[user?.id,now,pomodoroStatus,pomodoroSession?.id,pomodoroSession?.mode,pomodoroSession?.endsAt]);
  useEffect(()=>{if(!window.matchMedia('(max-width:760px)').matches)return;try{if(sessionStorage.getItem('minha-rotina-launch-seen')==='true')return;sessionStorage.setItem('minha-rotina-launch-seen','true');setShowLaunch(true);}catch{setShowLaunch(true);}},[]);
  useEffect(()=>{if(!showLaunch)return undefined;const hide=()=>setShowLaunch(false),timer=window.setTimeout(hide,650),options={once:true};window.addEventListener('pointerdown',hide,options);window.addEventListener('keydown',hide,options);return()=>{window.clearTimeout(timer);window.removeEventListener('pointerdown',hide);window.removeEventListener('keydown',hide);};},[showLaunch]);
  useEffect(()=>()=>{if(transitionTimer.current)window.clearTimeout(transitionTimer.current);},[]);
  useEffect(()=>{if(pomodoroStatus!=='running')return undefined;setPomodoroNow(Date.now());const timer=window.setInterval(()=>setPomodoroNow(Date.now()),1000);return()=>window.clearInterval(timer);},[pomodoroStatus,pomodoroSession?.id,pomodoroSession?.status,pomodoroSession?.endsAt]);
- useEffect(()=>{if(pomodoroStatus!=='finished'||!pomodoroSession||alertedPomodoro.current===pomodoroSession.id)return;alertedPomodoro.current=pomodoroSession.id;playPomodoroSound();const completedDay=pomodoroDay(pomodoroSession.endsAt||pomodoroNow);try{const history=recordPomodoroCompletion(localStorage,user?.id,completedDay,pomodoroSession);if(completedDay===now)setPomodoroCompletions(history);}catch{setError('N\u00e3o foi poss\u00edvel registrar a etapa conclu\u00edda neste dispositivo.');}if(typeof navigator.vibrate==='function'){try{navigator.vibrate([180,80,180]);}catch{setNotice('A etapa terminou, mas a vibra\u00e7\u00e3o n\u00e3o est\u00e1 dispon\u00edvel.');}}if(notificationPermission==='granted'){void(async()=>{try{const registration=await navigator.serviceWorker?.getRegistration(),title='Etapa do Pomodoro conclu\u00edda',body=pomodoroSession.mode==='focus'?'Foco conclu\u00eddo. Hora de escolher sua pausa.':'Pausa conclu\u00edda. Hora de retomar o foco.',options={body,tag:`minha-rotina-pomodoro:${pomodoroSession.id}`,icon:'/icon-192.png',badge:'/icon-192.png',data:{url:'/'}};if(registration?.showNotification)await registration.showNotification(title,options);else new Notification(title,options);}catch{setNotice('A etapa terminou, mas o aviso visual n\u00e3o p\u00f4de ser mostrado.');}})();}},[pomodoroStatus,pomodoroSession?.id,now,user?.id,notificationPermission,pomodoroNow]);
+ useEffect(()=>{
+  if(pomodoroStatus!=='finished'||!pomodoroSession||alertedPomodoro.current===pomodoroSession.id)return;
+  alertedPomodoro.current=pomodoroSession.id;
+  playPomodoroSound();
+  const completedAt=pomodoroSession.endsAt||pomodoroNow,completedDay=pomodoroDay(completedAt);
+  try{
+   const history=recordPomodoroCompletion(localStorage,user?.id,completedDay,pomodoroSession);
+   if(completedDay===now)setPomodoroCompletions(history);
+  }catch{
+   setError('Não foi possível registrar a etapa concluída neste dispositivo.');
+  }
+  if(pomodoroSession.mode==='focus')void persistPomodoroFocus(pomodoroSession,completedAt);
+  if(typeof navigator.vibrate==='function'){
+   try{navigator.vibrate([180,80,180]);}
+   catch{setNotice('A etapa terminou, mas a vibração não está disponível.');}
+  }
+  if(notificationPermission==='granted'&&pomodoroNotificationsEnabled){
+   void(async()=>{
+    try{
+     const registration=await navigator.serviceWorker?.getRegistration(),title='Etapa do Pomodoro concluída',body=pomodoroSession.mode==='focus'?'Foco concluído. Hora de escolher sua pausa.':'Pausa concluída. Hora de retomar o foco.',options={body,tag:`minha-rotina-pomodoro:${pomodoroSession.id}`,icon:'/icon-192.png',badge:'/icon-192.png',data:{url:'/'}};
+     if(registration?.showNotification)await registration.showNotification(title,options);
+     else new Notification(title,options);
+    }catch{
+     setNotice('A etapa terminou, mas o aviso visual não pôde ser mostrado.');
+    }
+   })();
+  }
+ },[pomodoroStatus,pomodoroSession?.id,now,user?.id,notificationPermission,pomodoroNotificationsEnabled,pomodoroNow]);
  async function savePomodoro(next){return save({...state,pomodoro:next});}
- async function enablePomodoroNotifications(){if(typeof Notification==='undefined'){setNotificationPermission('unsupported');setNotice('Este navegador n\u00e3o oferece notifica\u00e7\u00f5es.');return;}try{const result=await Notification.requestPermission();setNotificationPermission(result);setNotice(result==='granted'?'Notifica\u00e7\u00f5es do Pomodoro ativadas neste dispositivo.':'Permiss\u00e3o para notifica\u00e7\u00f5es n\u00e3o concedida.');}catch{setError('N\u00e3o foi poss\u00edvel solicitar permiss\u00e3o de notifica\u00e7\u00e3o.');}}
+ async function togglePomodoroNotifications(){if(pomodoroNotificationsEnabled){try{localStorage.setItem(POMODORO_NOTIFICATIONS_KEY,'false');setPomodoroNotificationsEnabled(false);setNotice('Notificações do Pomodoro desativadas neste dispositivo.');}catch{setError('Não foi possível salvar essa preferência neste dispositivo.');}return;}if(typeof Notification==='undefined'){setNotificationPermission('unsupported');setNotice('Este navegador não oferece notificações.');return;}try{const result=notificationPermission==='granted'?notificationPermission:await Notification.requestPermission();setNotificationPermission(result);if(result!=='granted'){setNotice(result==='denied'?'Permissão negada. Ative as notificações nas configurações do navegador.':'Permissão de notificação não concedida.');return;}localStorage.setItem(POMODORO_NOTIFICATIONS_KEY,'true');setPomodoroNotificationsEnabled(true);setNotice('Notificações do Pomodoro ativadas neste dispositivo.');}catch{setError('Não foi possível ativar as notificações neste navegador.');}}
  async function selectPomodoroMode(mode){if(locked||!['focus','shortBreak','longBreak'].includes(mode))return;await savePomodoro({...pomodoro,mode,session:null});}
  async function associatePomodoroTask(taskId){if(locked||pomodoroSession||!pomodoroTasks.some(task=>task.id===taskId)&&taskId!=='')return;await savePomodoro({...pomodoro,taskId});}
  async function savePomodoroDurations(durations){if(locked||Object.values(durations).some(value=>!Number.isInteger(value)||value<1||value>180)){setError('Escolha durações entre 1 e 180 minutos.');return;}if(await savePomodoro({...pomodoro,durations}))setNotice('Durações do Pomodoro salvas.');}
@@ -52,7 +140,7 @@ function App({user}){
  async function pausePomodoro(){if(locked||pomodoroSession?.status!=='running')return;const remainingSeconds=Math.ceil((pomodoroSession.endsAt-Date.now())/1000);if(remainingSeconds<=0){setPomodoroNow(Date.now());return;}await savePomodoro({...pomodoro,session:{...pomodoroSession,status:'paused',remainingSeconds,endsAt:null}});}
  async function resumePomodoro(){if(locked||pomodoroSession?.status!=='paused')return;void unlockPomodoroAudio();await savePomodoro({...pomodoro,session:{...pomodoroSession,status:'running',remainingSeconds:null,endsAt:Date.now()+pomodoroSession.remainingSeconds*1000}});}
  async function stopPomodoro(){if(locked||!pomodoroSession||!['running','paused'].includes(pomodoroSession.status))return;await savePomodoro({...pomodoro,session:{...pomodoroSession,status:'stopped',remainingSeconds:pomodoroSession.durationSeconds,endsAt:null}});}
- const pomodoroPanelProps={config:pomodoro,session:pomodoroSession,status:pomodoroStatus,remainingSeconds:pomodoroRemaining,completedSessions:pomodoroCompletions,notificationPermission,tasks:pomodoroTasks,taskName:pomodoroTaskName,locked,onModeChange:selectPomodoroMode,onTaskChange:associatePomodoroTask,onDurationsSave:savePomodoroDurations,onEnableNotifications:enablePomodoroNotifications,onOpen:()=>navigate('Pomodoro'),onStart:startPomodoro,onPause:pausePomodoro,onResume:resumePomodoro,onStop:stopPomodoro,onClear:()=>savePomodoro({...pomodoro,session:null})};
+ const pomodoroPanelProps={config:pomodoro,session:pomodoroSession,status:pomodoroStatus,remainingSeconds:pomodoroRemaining,completedSessions:pomodoroCompletions,notificationPermission,pomodoroNotificationsEnabled,tasks:pomodoroTasks,taskName:pomodoroTaskName,locked,onModeChange:selectPomodoroMode,onTaskChange:associatePomodoroTask,onDurationsSave:savePomodoroDurations,onToggleNotifications:togglePomodoroNotifications,onOpen:()=>navigate('Pomodoro'),onStart:startPomodoro,onPause:pausePomodoro,onResume:resumePomodoro,onStop:stopPomodoro,onClear:()=>savePomodoro({...pomodoro,session:null})};
  function editLabel(d){setLabelDate(d);setLabelOpen(true);}
  async function addLabel(label){const labels={...state.labels,[labelDate]:[...labelsForDay(state,labelDate),label]};if(await save({...state,labels})){setNotice('Etiqueta adicionada para '+fmt(labelDate)+'.');return true;}return false;}
  async function updateLabel(id,changes){const dayLabels=labelsForDay(state,labelDate).map(label=>label.id===id?{...label,...changes}:label);if(await save({...state,labels:{...state.labels,[labelDate]:dayLabels}})){setNotice('Etiqueta atualizada.');return true;}return false;}
@@ -79,7 +167,7 @@ function App({user}){
  function weekCard(d){const tasks=scheduled(state,d),future=d>now,value=future?null:score(state,d),labels=labelsForDay(state,d);return <article className={`weekly-day ${d===now?'is-today':''}`} key={d}><button className="weekly-heading" onClick={()=>openDay(d)} aria-label={`Abrir ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}`}><span><strong>{fmt(d,{weekday:'long'})}</strong><small>{fmt(d,{day:'2-digit',month:'2-digit'})}{d===now?' \u00b7 Hoje':''}</small></span><span className="weekly-score" style={{color:color(value)}}>{future?'Previsto':pct(value)}</span></button>{labels.length>0&&<div className="weekly-date-label" data-color={labelUrgencyColor(labels[0].color)}><Icon name="calendar-days"/><div className="date-label-items">{labels.map(label=><span className="date-label-item" data-color={labelUrgencyColor(label.color)} key={label.id}>{label.time&&<time dateTime={label.time}>{label.time}</time>}<span>{label.text}</span></span>)}</div></div>}<div className="weekly-tasks">{tasks.length?tasks.map(t=><div className={`weekly-task ${t.done?'completed':''}`} key={t.id}><span className="weekly-check" aria-label={t.done?'Conclu\u00edda':future?'Programada':'Pendente'}>{t.done?<Icon name="check"/>:future?'·':'○'}</span><div><strong>{t.name}</strong>{(t.time||t.endTime)&&<time className="weekly-time" dateTime={t.time||undefined}>{formatTaskTime(t.time,t.endTime)}</time>}{t.description&&<p>{t.description}</p>}<small>{t.done?'Conclu\u00edda':future?'Programada':'Pendente'}</small></div></div>):<p className="weekly-empty">Nenhuma tarefa programada.</p>}</div></article>;}
  return <div className={light?'app light':'app'}><aside><a className="brand" href="#" onClick={e=>{e.preventDefault();navigate('Hoje');}}><span className="brand-icon"><Icon name="calendar-check"/></span> minha rotina<span className="brand-dot">.</span></a><div className="side-label">SEU ESPAÇO PESSOAL</div><nav>{['Hoje','Semana','M\u00eas','Vis\u00e3o geral','Tarefas','Pomodoro'].map((t,i)=><button key={t} className={tab===t?'active':''} onClick={()=>navigate(t)}><Icon name={['calendar-check','calendar-days','calendar','chart','list-checks','timer'][i]}/>{t}</button>)}</nav><div className="side-foot"><span className="local-dot"/> {user?'Conta conectada':'Salvo neste navegador'}<small>Seu ritmo. Um dia de cada vez.</small></div></aside><main key={tab} onTouchStart={startTabSwipe} onTouchEnd={finishTabSwipe}><header>{tab==='Hoje'?<TodayDateTime day={now}/>:<span>{fmt(now,{weekday:'long',day:'numeric',month:'long'})}</span>}<div className="header-actions"><button className="quiet" onClick={shareApp}>Compartilhar</button><button className="quiet" onClick={()=>setLight(!light)} aria-label={light?'Ativar modo escuro':'Ativar modo claro'}>{light?'Modo escuro':'Modo claro'}</button></div></header><AccountBar user={user} busy={busy} status={syncStatus} onRefresh={refresh}/>{!ready&&<div className="loading-routine" role="status">Carregando sua rotina da nuvem… Se não carregar, confira sua conexão.<br/><button className="quiet" onClick={refresh}>Tentar novamente</button></div>}{error&&<div role="alert" className="alert">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
  <div className={`heading ${tab==='Hoje'?'home-heading':''}`}>{tab==='Hoje'?<div className="daily-quote-card"><p className="eyebrow">FRASE DO DIA</p><h1 aria-live="polite" aria-atomic="true">{dailyQuote(now,quoteOffset)}</h1><div className="daily-quote-actions"><button type="button" className="quiet" aria-label="Frase anterior" title="Frase anterior" onClick={()=>setQuoteOffset(current=>current-1)}><span aria-hidden="true">‹</span></button><button type="button" className="quiet" aria-label="Próxima frase" title="Próxima frase" onClick={()=>setQuoteOffset(current=>current+1)}><span aria-hidden="true">›</span></button></div></div>:<div><h1>{{Semana:'Sua semana em perspectiva.',Mês:'Consistência que aparece.','Visão geral':'Um ano de pequenos passos.',Pomodoro:'Foco em ciclos, no seu ritmo.',Tarefas:'Sua rotina, do seu jeito.',Dia:fmt(day)}[tab]}</h1></div>}{tab==='Hoje'&&<PomodoroPanel {...pomodoroPanelProps} compact/>}</div>
- {tab==='Pomodoro'&&<div className="pomodoro-page"><PomodoroPanel {...pomodoroPanelProps}/></div>}
+ {tab==='Pomodoro'&&<div className="pomodoro-page"><PomodoroPanel {...pomodoroPanelProps}/><PomodoroStudySummary stats={pomodoroStudyStats} loading={pomodoroStudyLoading} error={pomodoroStudyError}/></div>}
 
  {(tab==='Hoje'||tab==='Dia')&&<>{labelBanner(day)}<div className="today-grid"><section className="card progress-card"><div className="card-label">{day===now?'PROGRESSO DE HOJE':'PROGRESSO DO DIA'}</div><div className="ring" style={{'--value':`${daily||0}%`,'--score':color(daily)}}><div><strong>{pct(daily)}</strong><span>{daily===null?'sem tarefas':'concluído'}</span></div></div><p><b>{list.filter(t=>t.done).length}</b> de <b>{list.length}</b> tarefas concluídas</p><small>{daily===100?'Tudo feito. Aproveite sua conquista!':'Cada tarefa é um passo à frente.'}</small></section><TodayChecklist tasks={list} nextTasks={scheduled(state,add(now,1))} day={day} now={now} locked={locked} editable={tab==='Hoje'} onToggle={toggle} onEdit={t=>edit(t,true)} onDelete={excludeTask} onReorder={ids=>reorder(day,ids)} onManage={()=>navigate('Tarefas')}/></div>{tab==='Hoje'&&ready&&<ActivityPanel state={state} now={now} save={save} locked={locked} onOpenDay={openDay}/>}<section className="card week-preview"><div className="section-title"><h2>Esta semana</h2><div className="row-actions"><button className="quiet week-toggle" aria-label={weekExpanded?'Recolher resumo da semana':'Expandir resumo da semana'} aria-expanded={weekExpanded} aria-controls="weekly-agenda-preview" onClick={()=>setWeekExpanded(!weekExpanded)}><Icon name={weekExpanded?'chevron-up':'chevron-down'}/></button><button className="quiet" onClick={()=>navigate('Semana')}>Ver semana</button></div></div><div className="weekly-agenda" id="weekly-agenda-preview" hidden={!weekExpanded}>{days(week(day),add(week(day),6)).map(weekCard)}</div></section></>}
  {['Semana','Mês','Visão geral'].includes(tab)&&<><div className="period"><button aria-label="Período anterior" onClick={()=>setAnchor(tab==='Semana'?add(anchor,-7):iso(new Date(year-(tab==='Visão geral'?1:0),date(anchor).getMonth()-(tab==='Mês'?1:0),1,12)))}>‹</button><h2 className={tab==='M\u00eas'?'month-selected':''}>{tab==='Semana'?`${fmt(startWeek)} \u2014 ${fmt(add(startWeek,6))}`:tab==='M\u00eas'?fmt(anchor,{month:'long',year:'numeric'}):year}</h2><button aria-label="Próximo período" onClick={()=>setAnchor(tab==='Semana'?add(anchor,7):iso(new Date(year+(tab==='Visão geral'?1:0),date(anchor).getMonth()+(tab==='Mês'?1:0),1,12)))}>›</button><button className="quiet" onClick={()=>setAnchor(now)}>Atual</button></div>{tab!=='Visão geral'&&<div className="stat-strip"><span>Média {tab==='Semana'?'da semana':'do mês'}</span><strong className={average(state,tab==='Semana'?weekDays:monthDays,now)===100?'achievement':''}>{pct(average(state,tab==='Semana'?weekDays:monthDays,now))}</strong><small>Dias sem tarefas e datas futuras ficam fora da média.</small></div>}{tab==='Semana'&&<section className="card"><div className="weekly-agenda">{weekDays.map(weekCard)}</div></section>} {tab==='Mês'&&<section className="card"><div className="section-title label-toolbar"><div><h2>Datas importantes</h2><p className="hint">Use cores para localizar suas etiquetas; adicione várias por dia e defina um horário opcional.</p></div><button className="primary" disabled={locked} onClick={()=>editLabel(now>=bounds[0]&&now<=bounds[1]?now:bounds[0])}><Icon name="plus"/> Etiqueta</button></div><div className="calendar">{[1,2,3,4,5,6,0].map(d=><span className="weekday" key={d}>{weekdays[d]}</span>)}{Array.from({length:(date(bounds[0]).getDay()+6)%7},(_,i)=><span key={'blank'+i}/>)}{monthDays.map(calendarCell)}</div><div className="legend">Menor conclusão <span className="gradient"/> Maior conclusão <span>— Sem tarefas</span></div><div className="month-weeks">{Array.from(new Set(monthDays.map(week))).map((w,i)=><div key={w}><span>Semana {i+1}</span><strong className={average(state,monthDays.filter(d=>week(d)===w),now)===100?'achievement':''}>{pct(average(state,monthDays.filter(d=>week(d)===w),now))}</strong></div>)}</div></section>}{tab==='Visão geral'&&<><div className="stat-strip"><span>Melhor mês {best?'até agora':''}</span><strong className={best?'achievement':''}>{best?fmt(best.s,{month:'long'}):'—'}</strong><small>{best?`${pct(best.value)} de média`:'Seu progresso aparecerá aqui.'}</small></div><div className="months">{monthScores.map(({s,value})=><button className="card month-tile" key={s} onClick={()=>{setAnchor(s);setTab('Mês');}}><span>{fmt(s,{month:'long'})}</span><strong style={{color:value===100?'var(--gold)':color(value)}}>{pct(value)}</strong><div className="bar"><span style={{width:`${value||0}%`,background:color(value)}}/></div><small>{s>now?'Ainda vem por aí':value===null?'Sem dias com tarefas':'Ver calendário'}</small></button>)}</div></>}</>}

@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {today} from './model';
-import {Icon} from './Icon';
+import {NotificationBell} from './NotificationBell';
 
 const STORAGE_KEY='minha-rotina-lembretes-ativados';
 
@@ -98,8 +98,10 @@ export function TaskNotifications({tasks,labels=[],day,visible,userId,permission
   }
  }
 
+ const active=enabled&&permission==='granted';
+ const label=permission==='unsupported'?'Notificações não disponíveis neste navegador':permission==='denied'?'Permissão de notificações bloqueada no navegador':active?'Desativar lembretes do dia':'Ativar lembretes do dia';
  return target&&visible?createPortal(<div className="notification-controls">
-  <button type="button" className="quiet notification-toggle" disabled={permission==='unsupported'} aria-pressed={enabled} aria-label={permission==='unsupported'?'Notificações não disponíveis neste navegador':enabled?'Desativar lembretes do dia':'Ativar lembretes do dia'} title={message} onClick={toggle}><Icon name={enabled?'bell':'bell-off'} size={17}/></button>
+  <NotificationBell enabled={active} disabled={permission==='unsupported'} label={label} title={message} onClick={toggle}/>
   <span className="visually-hidden" role="status" aria-live="polite">{message}</span>
  </div>,target):null;
 }

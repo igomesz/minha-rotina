@@ -11,7 +11,7 @@ Aplicativo web pessoal para acompanhar a rotina do dia a dia: marque as tarefas 
 - **Mês:** o desempenho do mês, com as semanas, os dias e etiquetas coloridas com horários opcionais por data.
 - **Visão geral:** todos os meses lado a lado, com o melhor mês e conquistas de período em destaque.
 - **Tarefas:** criar e gerenciar tarefas; mudanças nos dias agendados começam amanhã e preservam o histórico.
-- **Pomodoro:** ciclos de foco e pausas com durações ajustáveis, associação opcional a uma tarefa e contagem diária de etapas concluídas neste dispositivo.
+- **Pomodoro:** ciclos de foco e pausas com durações ajustáveis, associação opcional a uma tarefa, contagem diária de etapas concluídas, avisos configuráveis e total de horas de foco hoje, nesta semana, neste mês e no total. Contas sincronizadas guardam o histórico no Supabase; o modo local usa este navegador.
 - **Checklist de hoje:** definir horários, reordenar tarefas e editá-las diretamente no dia. Edições e exclusões valem imediatamente, preservando os dias anteriores.
 - **Datas importantes:** adicionar, editar e remover várias etiquetas por dia, com horário opcional e sincronização na nuvem.
 - **Urgência das etiquetas:** vermelho para alta, amarelo para média e verde para baixa; etiquetas antigas continuam compatíveis.
@@ -37,7 +37,8 @@ Aplicativo web pessoal para acompanhar a rotina do dia a dia: marque as tarefas 
    npm install
    ```
 2. Copie o arquivo `.env.example` para `.env` e preencha com as credenciais públicas do seu projeto Supabase.
-3. Inicie o servidor de desenvolvimento:
+3. Execute (ou reexecute) `supabase/setup.sql` no SQL Editor do Supabase para habilitar o histórico de foco. A atualização é aditiva e preserva os dados da rotina.
+4. Inicie o servidor de desenvolvimento:
    ```bash
    npm run dev
    ```

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import{Icon}from'./Icon';
+import {NotificationBell} from './NotificationBell';
 
 const modes=[
  {id:'focus',label:'Foco'},
@@ -62,13 +63,14 @@ export function PomodoroPanel({
  remainingSeconds,
  completedSessions=[],
  notificationPermission='default',
+ pomodoroNotificationsEnabled=false,
  tasks,
  taskName,
  locked,
  onModeChange,
  onTaskChange,
  onDurationsSave,
- onEnableNotifications,
+ onToggleNotifications,
  onOpen,
  onStart,
  onPause,
@@ -86,6 +88,8 @@ export function PomodoroPanel({
  const modeCount=completedSessions.filter(item=>item.mode===displayMode).length;
  const stepNumber=status==='finished'?Math.max(modeCount,1):modeCount+1;
  const stepLabel=displayMode==='focus'?`${stepNumber}º foco${status==='finished'?' concluído':''}`:`${stepNumber}ª ${displayMode==='longBreak'?'pausa longa':'pausa curta'}${status==='finished'?' concluída':''}`;
+ const notificationsActive=pomodoroNotificationsEnabled&&notificationPermission==='granted';
+ const notificationLabel=notificationPermission==='unsupported'?'Notificações não disponíveis neste navegador':notificationPermission==='denied'?'Permissão de notificações bloqueada no navegador':notificationsActive?'Desativar notificações do Pomodoro':'Ativar notificações do Pomodoro';
 
  useEffect(()=>setDraft(config.durations),[config.durations.focus,config.durations.shortBreak,config.durations.longBreak]);
 
@@ -102,7 +106,7 @@ export function PomodoroPanel({
   onOpen?.();
  }
 
- return <section className={`card pomodoro-card${compact?' pomodoro-compact':''}${status==='finished'?' is-finished':''}`} aria-label={compact?'Abrir Pomodoro':'Pomodoro'} role={compact?'link':undefined} tabIndex={compact?0:undefined} onClick={compact?openFromCard:undefined} onKeyDown={compact?openFromCard:undefined}>
+ return <section className={`card pomodoro-card${compact?' pomodoro-compact':''}${status==='finished'?' is-finished':''}${displayMode==='focus'?' pomodoro-focus':' pomodoro-break'}`} aria-label={compact?'Abrir Pomodoro':'Pomodoro'} role={compact?'link':undefined} tabIndex={compact?0:undefined} onClick={compact?openFromCard:undefined} onKeyDown={compact?openFromCard:undefined}>
   <div className="pomodoro-heading">
    <div><h2>Pomodoro</h2>{!compact&&<p className="pomodoro-description">Alterne períodos de foco e pausas no seu ritmo.</p>}</div>
    <span className={`pomodoro-status status-${status}`}>{status==='running'?'Em andamento':status==='paused'?'Pausado':status==='finished'?'Concluído':'Pronto'}</span>
@@ -112,9 +116,9 @@ export function PomodoroPanel({
   </div>}
   <div className="pomodoro-center">
    <div className="pomodoro-ring" style={{'--pomodoro-progress':`${progress*360}deg`}}>
-    <div role="timer" aria-label={`${modes.find(mode=>mode.id===config.mode)?.label}, ${formatClock(remainingSeconds)} restantes`} aria-live="off">
+    <div role="timer" aria-label={`${modes.find(mode=>mode.id===displayMode)?.label}, ${formatClock(remainingSeconds)} restantes`} aria-live="off">
      <strong>{formatClock(remainingSeconds)}</strong>
-     <span>{modes.find(mode=>mode.id===config.mode)?.label}</span>
+    <span>{modes.find(mode=>mode.id===displayMode)?.label}</span>
     </div>
    </div>
    <div className="pomodoro-summary">
@@ -138,7 +142,7 @@ export function PomodoroPanel({
     </select>
    </label>
    <div className="pomodoro-alerts">
-    <button type="button" className="quiet" disabled={notificationPermission==='unsupported'||notificationPermission==='granted'||notificationPermission==='denied'} onClick={onEnableNotifications}>{notificationPermission==='granted'?'Notificações ativadas':notificationPermission==='denied'?'Permissão bloqueada no navegador':'Ativar notificações'}</button>
+    <NotificationBell enabled={notificationsActive} disabled={notificationPermission==='unsupported'} label={notificationLabel} title={notificationLabel} onClick={onToggleNotifications}/>
     <p className="hint">Ao concluir uma etapa, o app pode tocar, vibrar e mostrar um aviso enquanto estiver aberto ou recentemente em segundo plano.</p>
    </div>
    <form onSubmit={saveDurations}>
@@ -148,5 +152,25 @@ export function PomodoroPanel({
     <button className="quiet pomodoro-save" type="submit" disabled={locked||status==='running'||status==='paused'}>Salvar durações</button>
    </form>
   </div>}
+ </section>;
+}
+
+function formatStudyHours(seconds){
+ return `${(seconds/3600).toLocaleString('pt-BR',{maximumFractionDigits:2})} h`;
+}
+
+export function PomodoroStudySummary({stats,loading,error}){
+ const periods=[
+  ['HOJE',stats.todaySeconds],
+  ['ESTA SEMANA',stats.weekSeconds],
+  ['ESTE MÊS',stats.monthSeconds],
+  ['TOTAL',stats.allTimeSeconds]
+ ];
+ return <section className="card pomodoro-study-card" aria-labelledby="pomodoro-study-title">
+  <div className="pomodoro-study-heading"><div><p className="eyebrow">ACOMPANHAMENTO</p><h2 id="pomodoro-study-title">Tempo de estudo</h2></div></div>
+  <div className="pomodoro-study-grid" aria-busy={loading}>
+   {periods.map(([label,seconds])=><div className="pomodoro-study-period" key={label}><span>{label}</span><strong>{loading?'—':formatStudyHours(seconds)}</strong></div>)}
+  </div>
+  {error&&<p className="alert" role="alert">{error}</p>}
  </section>;
 }
