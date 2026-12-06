@@ -1672,6 +1672,7 @@ h2, h3 { font-weight: 650; }
 }
 
 .tab-transition { animation: tab-reveal 420ms ease-in-out both; }
+.app:not(.auth-page) .account-bar > .account-summary { flex-direction: row; align-items: center; }
 .account-bar .account-menu-toggle { display: none; }
 
 @media (max-width: 760px) {
@@ -2460,5 +2461,31 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
     border-radius: 50%;
     color: var(--pomodoro-focus);
     background: var(--color-focus-paper);
+  }
+}
+
+@media (max-width: 760px) {
+  .app.light:not(.auth-page) > aside nav button {
+    color: var(--muted);
+    background: transparent;
+  }
+  .app.light:not(.auth-page) > aside nav button svg {
+    color: currentColor;
+    stroke: currentColor;
+    opacity: 1;
+  }
+  .app.light:not(.auth-page) > aside nav button.active:not(:nth-child(1)) {
+    color: var(--active-text);
+    border-color: var(--active-bg);
+    background: var(--active-bg);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .app.light:not(.auth-page) > aside nav button.active:not(:nth-child(1)) svg {
+    color: var(--active-text);
+    stroke: currentColor;
+  }
+  .app.light:not(.auth-page) > aside nav button:nth-child(1) svg {
+    color: var(--accent-ink);
+    background: var(--accent);
   }
 }

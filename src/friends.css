@@ -2,10 +2,17 @@
 .friends-intro{padding:10px 0}
 .friends-intro h2,.friend-profile-heading h2{margin:4px 0 8px;font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}
 .friends-intro>p:last-child,.friend-profile-heading p:last-child{max-width:620px;margin:0;color:var(--muted);line-height:1.6}
+.friend-shortcuts{display:flex;flex-wrap:wrap;gap:8px}
+.friend-shortcuts a{display:inline-flex;min-height:42px;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font-size:13px;font-weight:650;text-decoration:none}
+.friend-shortcuts a:hover{border-color:var(--accent);background:var(--surface-raised)}
+.friend-shortcuts svg{width:17px;height:17px;color:var(--accent)}
+.friend-shortcuts a span{display:inline-grid;min-width:21px;height:21px;place-items:center;padding:0 6px;border-radius:20px;background:var(--accent-wash);color:var(--accent);font-size:11px}
+.friends-panel [id]{scroll-margin-top:20px}
 .friend-card{min-width:0;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
 .friend-identity,.friend-add{display:grid;gap:18px}
 .friend-identity h3,.friend-add h3,.friend-list-section h3,.friend-stats-section h3{margin:0;font-size:18px;letter-spacing:-.02em}
 .friend-add>div>p:last-child{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.friend-help{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
 .friend-username-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
 .friend-username-form .field,.friend-add .field{margin:0}
 .friend-username-input{display:flex;align-items:center;min-height:46px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
@@ -21,6 +28,8 @@
 .friend-list-section{display:grid;gap:12px}
 .friend-list-section h3{display:flex;align-items:center;gap:9px}
 .friend-list-section h3 span{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:20px;background:var(--accent-wash);color:var(--accent);font-size:12px}
+.friend-request-group{display:grid;gap:9px}
+.friend-request-group h4{margin:2px 0;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .friend-list{display:grid;gap:9px}
 .friend-row{display:flex;align-items:center;gap:13px;padding:13px 15px}
 .friend-row>strong{min-width:0;overflow-wrap:anywhere}
@@ -70,6 +79,10 @@
 .friend-status{color:var(--muted)}
 @media(max-width:760px){
  .friends-panel{gap:17px}
+ .friend-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .friend-shortcuts a{min-width:0;justify-content:center;gap:5px;padding:8px 5px;font-size:11px}
+ .friend-shortcuts svg{width:15px;height:15px;flex:0 0 auto}
+ .friend-shortcuts a span{min-width:18px;height:18px;padding:0 4px;font-size:10px}
  .friend-card,.friend-month-section{padding:16px;border-radius:16px}
  .friend-username-form,.friend-add form{grid-template-columns:1fr}
  .friend-username-form>.primary,.friend-add form>.primary{width:100%}

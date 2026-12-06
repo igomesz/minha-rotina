@@ -71,7 +71,8 @@ export function createFriendsStore(client){
    return data;
   },
   async sendRequest(identifier){
-   const data=await rpc(client,'send_friend_request',{p_identifier:identifier});
+   const normalized=identifier.trim().replace(/^@/,'');
+   const data=await rpc(client,'send_friend_request',{p_identifier:normalized});
    if(!['sent','outgoing','incoming','friends','not_found'].includes(data))throw Error('Não foi possível confirmar a solicitação de amizade.');
    return data;
   },

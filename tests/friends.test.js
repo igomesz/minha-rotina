@@ -32,10 +32,12 @@ test('cliente preserva as operações de solicitação e propaga erros do banco'
  const store=createFriendsStore({rpc:async(name,args)=>{calls.push({name,args});return {data:name==='set_my_friend_username'?'ana_rota':name==='send_friend_request'?'sent':true,error:null};}});
  assert.equal(await store.setUsername('Ana_Rota'),'ana_rota');
  assert.equal(await store.sendRequest('bia@example.com'),'sent');
+ assert.equal(await store.sendRequest(' @Bia_Rota '),'sent');
  assert.equal(await store.acceptRequest(friendId),true);
  assert.equal(await store.declineRequest(friendId),true);
  assert.equal(await store.removeFriend(friendId),true);
- assert.deepEqual(calls.map(call=>call.name),['set_my_friend_username','send_friend_request','accept_friend_request','decline_friend_request','remove_friend']);
+ assert.deepEqual(calls.map(call=>call.name),['set_my_friend_username','send_friend_request','send_friend_request','accept_friend_request','decline_friend_request','remove_friend']);
+ assert.deepEqual(calls[2],{name:'send_friend_request',args:{p_identifier:'Bia_Rota'}});
  const failed=createFriendsStore({rpc:async()=>({data:null,error:{code:'42501'}})});
  await assert.rejects(()=>failed.readStats(friendId,'2026-12-01'),error=>error.code==='42501');
 });

@@ -16,8 +16,10 @@ const completion=value=>value===null?'—':`${Math.round(value)}%`;
 const studyHours=seconds=>`${(seconds/3600).toLocaleString('pt-BR',{maximumFractionDigits:1})} h`;
 const errorText=error=>{
  if(error?.code==='23505')return 'Esse nome de usuário já está sendo usado.';
- if(error?.code==='22023')return 'Confira o nome de usuário ou os dados informados.';
- if(error?.code==='42501')return 'Sua sessão expirou ou você não tem permissão para essa ação. Entre novamente.';
+ if(error?.code==='22023'&&/cannot add yourself/i.test(error.message||''))return 'Você não pode enviar uma solicitação para sua própria conta.';
+ if(error?.code==='22023')return 'Confira o nome de usuário, o e-mail ou o código informado.';
+ if(error?.code==='42501')return 'Entre novamente na sua conta para usar os recursos de amizade.';
+ if(error?.code==='PGRST202'||error?.code==='42883')return 'O recurso de amizades ainda não está configurado no servidor. Peça ao responsável pelo app para verificar a configuração do banco.';
  return 'Não foi possível concluir. Confira sua conexão e tente novamente.';
 };
 
@@ -96,6 +98,12 @@ export function FriendsPanel({user}){
   setUsername(next.username);
   return next;
  }
+ async function retryRefresh(){
+ setLoading(true);setError('');
+ try{await refresh();}
+ catch(reason){setError(errorText(reason));}
+ finally{setLoading(false);}
+ }
  useEffect(()=>{
   let active=true;
   if(!user){setLoading(false);return()=>{active=false;};}
@@ -132,14 +140,17 @@ export function FriendsPanel({user}){
   event.preventDefault();setBusy(true);setError('');setNotice('');
   try{
    const result=await createFriendsStore(supabase).sendRequest(identifier.trim());
-   setIdentifier('');
    await refresh();
+   if(result==='not_found'){
+    setError('Não encontramos essa conta. Confira o usuário (com ou sem @), o e-mail cadastrado ou o código de convite.');
+    return;
+   }
+   setIdentifier('');
    setNotice({
     sent:'Solicitação de amizade enviada.',
     outgoing:'Você já enviou uma solicitação para essa pessoa.',
     incoming:'Essa pessoa já enviou uma solicitação. Veja os pedidos recebidos.',
-    friends:'Vocês já são amigos.',
-    not_found:'Não encontramos uma conta com esse nome, e-mail ou código.'
+    friends:'Vocês já são amigos.'
    }[result]);
   }catch(reason){setError(errorText(reason));}
   finally{setBusy(false);}
@@ -160,21 +171,31 @@ export function FriendsPanel({user}){
   await submit(()=>createFriendsStore(supabase).removeFriend(friend.user_id),'Amigo removido.');
  }
 
- if(!user)return <section className="friends-panel"><div className="friends-empty"><span className="friend-avatar"><Icon name="users" size={25}/></span><h2>Amigos</h2><p>Entre na sua conta para adicionar amigos e compartilhar estatísticas.</p></div></section>;
+ if(!user)return <section className="friends-panel"><div className="friends-empty"><span className="friend-avatar"><Icon name="users" size={25}/></span><h2>Amigos</h2><p>Para enviar ou receber solicitações, use uma conta conectada. No modo <strong>Dados locais</strong>, sua rotina fica somente neste navegador e não pode encontrar outras pessoas.</p></div></section>;
  if(loading)return <section className="friends-panel"><p className="friend-status" role="status">Carregando seus amigos…</p></section>;
+ if(!data)return <section className="friends-panel"><div className="friends-empty">{error&&<p className="alert" role="alert">{error}</p>}<button className="quiet" type="button" onClick={retryRefresh}>Tentar carregar Amigos novamente</button></div></section>;
  if(selectedFriend)return <FriendProfile friend={selectedFriend} month={month} onMonthChange={setMonth} onBack={()=>setSelectedFriend(null)}/>;
 
  return <section className="friends-panel">
   <div className="friends-intro"><p className="eyebrow">ROTINA EM BOA COMPANHIA</p><h2>Amigos</h2><p>Compartilhe progresso e conquistas. Tarefas e nomes permanecem privados.</p></div>
+  <div className="friend-shortcuts" aria-label="Atalhos de amigos">
+   <a href="#friend-add"><Icon name="plus"/>Adicionar amigo</a>
+   <a href="#friend-requests"><Icon name="bell"/>Solicitações <span>{data.incoming.length+data.outgoing.length}</span></a>
+   <a href="#friend-profile"><Icon name="user-round"/>Meu perfil</a>
+   <a href="#friend-list"><Icon name="users"/>Meus amigos</a>
+  </div>
   {error&&<p className="alert" role="alert">{error}</p>}
   {notice&&<p className="notice" role="status">{notice}</p>}
-  <section className="friend-card friend-identity"><div><p className="eyebrow">SEU PERFIL</p><h3>Seu nome de usuário</h3></div><form className="friend-username-form" onSubmit={saveUsername}><label className="field"><span>Nome de usuário</span><div className="friend-username-input"><span aria-hidden="true">@</span><input autoComplete="off" maxLength={24} minLength={3} pattern="[a-zA-Z0-9_]{3,24}" required value={username} onChange={event=>setUsername(event.target.value)} aria-label="Nome de usuário"/></div></label><button className="primary" type="submit" disabled={busy||username===data?.username}>Salvar nome</button></form><div className="friend-invite"><div><span>Código de convite</span><code>{data?.invite_code}</code></div><button className="quiet" type="button" onClick={copyInviteCode}><Icon name="copy"/> Copiar</button></div></section>
-  <section className="friend-card friend-add">
+  <section className="friend-card friend-identity" id="friend-profile"><div><p className="eyebrow">SEU PERFIL</p><h3>Seu nome para amizades</h3><p className="friend-help">Compartilhe seu usuário ou código para que outras pessoas encontrem você.</p></div><form className="friend-username-form" onSubmit={saveUsername}><label className="field"><span>Nome de usuário</span><div className="friend-username-input"><span aria-hidden="true">@</span><input autoComplete="off" maxLength={24} minLength={3} pattern="[a-zA-Z0-9_]{3,24}" required value={username} onChange={event=>setUsername(event.target.value)} aria-label="Nome de usuário"/></div></label><button className="primary" type="submit" disabled={busy||username===data?.username}>Salvar nome</button></form><div className="friend-invite"><div><span>Código de convite</span><code>{data?.invite_code}</code></div><button className="quiet" type="button" onClick={copyInviteCode}><Icon name="copy"/> Copiar</button></div></section>
+  <section className="friend-card friend-add" id="friend-add">
    <div><p className="eyebrow">ENCONTRE PESSOAS</p><h3>Adicionar amigo</h3><p>Use o nome de usuário, e-mail ou código de convite.</p></div>
-   <form onSubmit={sendRequest}><label className="field"><span>Nome, e-mail ou código</span><input autoComplete="off" maxLength={254} required value={identifier} onChange={event=>setIdentifier(event.target.value)} placeholder="Ex.: maria, maria@email.com"/></label><button className="primary" type="submit" disabled={busy||identifier.trim().length<3}><Icon name="plus"/> Enviar solicitação</button></form>
+   <form onSubmit={sendRequest}><label className="field"><span>Usuário, e-mail ou código de convite</span><input autoComplete="off" maxLength={254} required value={identifier} onChange={event=>setIdentifier(event.target.value)} placeholder="Ex.: @maria, maria@email.com ou código"/></label><p className="friend-help">Você pode digitar o usuário com ou sem @. O e-mail precisa ser o mesmo usado na conta da pessoa.</p><button className="primary" type="submit" disabled={busy||identifier.trim().replace(/^@/,'').length<3}><Icon name="plus"/> Enviar solicitação</button></form>
   </section>
-  {!!data?.incoming.length&&<section className="friend-list-section"><h3>Solicitações recebidas <span>{data.incoming.length}</span></h3><div className="friend-list">{data.incoming.map(friend=><article className="friend-card friend-row" key={friend.user_id}><span className="friend-avatar"><Icon name="user-round"/></span><strong>@{friend.username}</strong><div className="friend-row-actions"><button className="primary" type="button" disabled={busy} onClick={()=>acceptRequest(friend)}>Aceitar</button><button className="quiet" type="button" disabled={busy} onClick={()=>declineRequest(friend)}>Recusar</button></div></article>)}</div></section>}
-  {!!data?.outgoing.length&&<section className="friend-list-section"><h3>Solicitações enviadas</h3><div className="friend-list">{data.outgoing.map(friend=><article className="friend-card friend-row" key={friend.user_id}><span className="friend-avatar"><Icon name="user-round"/></span><strong>@{friend.username}</strong><span className="friend-pending">Aguardando resposta</span></article>)}</div></section>}
-  <section className="friend-list-section"><h3>Meus amigos <span>{data?.friends.length||0}</span></h3>{data?.friends.length?<div className="friend-list">{data.friends.map(friend=><article className="friend-card friend-row" key={friend.user_id}><span className="friend-avatar"><Icon name="user-round"/></span><strong>@{friend.username}</strong><div className="friend-row-actions"><button className="quiet friend-view" type="button" onClick={()=>{setMonth(currentMonth());setSelectedFriend(friend);}}>Ver perfil</button><button className="quiet friend-remove" type="button" disabled={busy} onClick={()=>removeFriend(friend)}>Remover</button></div></article>)}</div>:<div className="friend-card friend-empty-copy"><p>Você ainda não adicionou amigos.</p><small>Envie uma solicitação para começar a acompanhar estatísticas de forma privada.</small></div>}</section>
+  <section className="friend-list-section" id="friend-requests"><h3>Solicitações <span>{data.incoming.length+data.outgoing.length}</span></h3>
+   {!!data.incoming.length&&<div className="friend-request-group"><h4>Recebidas</h4><div className="friend-list">{data.incoming.map(friend=><article className="friend-card friend-row" key={friend.user_id}><span className="friend-avatar"><Icon name="user-round"/></span><strong>@{friend.username}</strong><div className="friend-row-actions"><button className="primary" type="button" disabled={busy} onClick={()=>acceptRequest(friend)}>Aceitar</button><button className="quiet" type="button" disabled={busy} onClick={()=>declineRequest(friend)}>Recusar</button></div></article>)}</div></div>}
+   {!!data.outgoing.length&&<div className="friend-request-group"><h4>Enviadas</h4><div className="friend-list">{data.outgoing.map(friend=><article className="friend-card friend-row" key={friend.user_id}><span className="friend-avatar"><Icon name="user-round"/></span><strong>@{friend.username}</strong><span className="friend-pending">Aguardando resposta</span></article>)}</div></div>}
+   {!data.incoming.length&&!data.outgoing.length&&<div className="friend-card friend-empty-copy"><p>Nenhuma solicitação por enquanto.</p><small>Pedidos recebidos e enviados aparecerão aqui.</small></div>}
+  </section>
+  <section className="friend-list-section" id="friend-list"><h3>Meus amigos <span>{data?.friends.length||0}</span></h3>{data?.friends.length?<div className="friend-list">{data.friends.map(friend=><article className="friend-card friend-row" key={friend.user_id}><span className="friend-avatar"><Icon name="user-round"/></span><strong>@{friend.username}</strong><div className="friend-row-actions"><button className="quiet friend-view" type="button" onClick={()=>{setMonth(currentMonth());setSelectedFriend(friend);}}><Icon name="chart"/> Ver perfil e estatísticas</button><button className="quiet friend-remove" type="button" disabled={busy} onClick={()=>removeFriend(friend)}>Remover</button></div></article>)}</div>:<div className="friend-card friend-empty-copy"><p>Você ainda não adicionou amigos.</p><small>Envie uma solicitação para começar a acompanhar estatísticas de forma privada.</small></div>}</section>
  </section>;
 }
