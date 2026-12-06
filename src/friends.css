@@ -3,10 +3,21 @@
 .friends-intro h2,.friend-profile-heading h2{margin:4px 0 8px;font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}
 .friends-intro>p:last-child,.friend-profile-heading p:last-child{max-width:620px;margin:0;color:var(--muted);line-height:1.6}
 .friend-shortcuts{display:flex;flex-wrap:wrap;gap:8px}
-.friend-shortcuts a{display:inline-flex;min-height:42px;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font-size:13px;font-weight:650;text-decoration:none}
-.friend-shortcuts a:hover{border-color:var(--accent);background:var(--surface-raised)}
+.friend-shortcuts a,.friend-shortcuts button{display:inline-flex;min-height:42px;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font-size:13px;font-weight:650;text-decoration:none}
+.friend-shortcuts a:hover,.friend-shortcuts button:hover{border-color:var(--accent);background:var(--surface-raised)}
 .friend-shortcuts svg{width:17px;height:17px;color:var(--accent)}
 .friend-shortcuts a span{display:inline-grid;min-width:21px;height:21px;place-items:center;padding:0 6px;border-radius:20px;background:var(--accent-wash);color:var(--accent);font-size:11px}
+.friend-own-profile{display:grid;gap:14px}
+.friend-own-profile h3{margin:0 0 6px;font-size:18px}
+.friend-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.friend-profile-fields>div{display:grid;align-content:start;gap:8px;min-width:0;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+.friend-profile-fields span{color:var(--muted);font-size:12px}
+.friend-profile-fields strong{overflow-wrap:anywhere;color:var(--text);font-size:14px}
+.friend-profile-fields .quiet{justify-self:start;min-height:36px}
+.friend-backend-error{display:grid;gap:18px;max-width:680px;margin:12px auto}
+.friend-backend-error h2{margin:0;font-size:25px}
+.friend-backend-error .friend-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.friend-backend-error .friend-shortcuts button{width:100%}
 .friends-panel [id]{scroll-margin-top:20px}
 .friend-card{min-width:0;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
 .friend-identity,.friend-add{display:grid;gap:18px}
@@ -80,10 +91,11 @@
 @media(max-width:760px){
  .friends-panel{gap:17px}
  .friend-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .friend-shortcuts a{min-width:0;justify-content:center;gap:5px;padding:8px 5px;font-size:11px}
+ .friend-shortcuts a,.friend-shortcuts button{min-width:0;justify-content:center;gap:5px;padding:8px 5px;font-size:11px}
  .friend-shortcuts svg{width:15px;height:15px;flex:0 0 auto}
  .friend-shortcuts a span{min-width:18px;height:18px;padding:0 4px;font-size:10px}
  .friend-card,.friend-month-section{padding:16px;border-radius:16px}
+ .friend-profile-fields{grid-template-columns:1fr}
  .friend-username-form,.friend-add form{grid-template-columns:1fr}
  .friend-username-form>.primary,.friend-add form>.primary{width:100%}
  .friend-row{flex-wrap:wrap;gap:10px}

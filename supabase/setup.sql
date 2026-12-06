@@ -429,4 +429,6 @@ end;
 $$;
 revoke all on function public.read_friend_stats(uuid,date) from public,anon;
 grant execute on function public.read_friend_stats(uuid,date) to authenticated;
+-- Atualiza o esquema REST para que as funções RPC recém-criadas apareçam no app.
+notify pgrst, 'reload schema';
 commit;

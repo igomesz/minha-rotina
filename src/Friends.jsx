@@ -19,7 +19,7 @@ const errorText=error=>{
  if(error?.code==='22023'&&/cannot add yourself/i.test(error.message||''))return 'Você não pode enviar uma solicitação para sua própria conta.';
  if(error?.code==='22023')return 'Confira o nome de usuário, o e-mail ou o código informado.';
  if(error?.code==='42501')return 'Entre novamente na sua conta para usar os recursos de amizade.';
- if(error?.code==='PGRST202'||error?.code==='42883')return 'O recurso de amizades ainda não está configurado no servidor. Peça ao responsável pelo app para verificar a configuração do banco.';
+ if(error?.code==='PGRST202'||error?.code==='42883')return 'O banco ainda não recebeu a configuração de Amigos. O responsável precisa executar supabase/setup.sql no SQL Editor do Supabase e tentar novamente.';
  return 'Não foi possível concluir. Confira sua conexão e tente novamente.';
 };
 
@@ -89,9 +89,30 @@ function FriendProfile({friend,month,onMonthChange,onBack}){
  </section>;
 }
 
+function MyProfileCard({user,username}){
+ const [message,setMessage]=useState('');
+ async function copy(value,label){
+  try{
+   await navigator.clipboard.writeText(value);
+   setMessage(`${label} copiado.`);
+  }catch{
+   setMessage(`Não foi possível copiar ${label.toLowerCase()}. Selecione e copie o texto.`);
+  }
+ }
+ return <section className="friend-card friend-own-profile" id="friend-own-profile">
+  <div><p className="eyebrow">SEU PERFIL</p><h3>Informações para adicionar você</h3><p className="friend-help">Compartilhe seu usuário ou e-mail com pessoas que você conhece.</p></div>
+  <div className="friend-profile-fields">
+   <div><span>E-mail da conta</span><strong>{user?.email||'E-mail não disponível'}</strong><button className="quiet" type="button" disabled={!user?.email} onClick={()=>copy(user.email,'E-mail')}>Copiar e-mail</button></div>
+   <div><span>Nome de usuário</span><strong>{username?`@${username}`:'Indisponível'}</strong>{username&&<button className="quiet" type="button" onClick={()=>copy(`@${username}`,'Usuário')}>Copiar usuário</button>}</div>
+  </div>
+  {!username&&<p className="friend-help">O nome de usuário ficará disponível quando a configuração de Amigos do banco for aplicada.</p>}
+  {message&&<p className="friend-status" role="status">{message}</p>}
+ </section>;
+}
+
 export function FriendsPanel({user}){
  const [data,setData]=useState(null),[loading,setLoading]=useState(Boolean(user)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const [username,setUsername]=useState(''),[identifier,setIdentifier]=useState(''),[month,setMonth]=useState(currentMonth),[selectedFriend,setSelectedFriend]=useState(null);
+ const [username,setUsername]=useState(''),[identifier,setIdentifier]=useState(''),[month,setMonth]=useState(currentMonth),[selectedFriend,setSelectedFriend]=useState(null),[profileOpen,setProfileOpen]=useState(false);
  async function refresh(){
   const next=await createFriendsStore(supabase).read();
   setData(next);
@@ -170,10 +191,11 @@ export function FriendsPanel({user}){
   if(selectedFriend?.user_id===friend.user_id)setSelectedFriend(null);
   await submit(()=>createFriendsStore(supabase).removeFriend(friend.user_id),'Amigo removido.');
  }
+ const profilePanel=profileOpen?<MyProfileCard user={user} username={data?.username}/>:null;
 
  if(!user)return <section className="friends-panel"><div className="friends-empty"><span className="friend-avatar"><Icon name="users" size={25}/></span><h2>Amigos</h2><p>Para enviar ou receber solicitações, use uma conta conectada. No modo <strong>Dados locais</strong>, sua rotina fica somente neste navegador e não pode encontrar outras pessoas.</p></div></section>;
  if(loading)return <section className="friends-panel"><p className="friend-status" role="status">Carregando seus amigos…</p></section>;
- if(!data)return <section className="friends-panel"><div className="friends-empty">{error&&<p className="alert" role="alert">{error}</p>}<button className="quiet" type="button" onClick={retryRefresh}>Tentar carregar Amigos novamente</button></div></section>;
+ if(!data)return <section className="friends-panel"><div className="friend-backend-error"><h2>Amigos</h2>{error&&<p className="alert" role="alert">{error}</p>}<div className="friend-shortcuts"><button className="friend-profile-button" type="button" aria-expanded={profileOpen} aria-controls={profileOpen?'friend-own-profile':undefined} onClick={()=>setProfileOpen(open=>!open)}><Icon name="user-round"/>{profileOpen?'Fechar meu perfil':'Ver meu perfil'}</button><button className="friend-profile-button" type="button" onClick={retryRefresh}>Tentar carregar Amigos novamente</button></div>{profilePanel}</div></section>;
  if(selectedFriend)return <FriendProfile friend={selectedFriend} month={month} onMonthChange={setMonth} onBack={()=>setSelectedFriend(null)}/>;
 
  return <section className="friends-panel">
@@ -181,9 +203,10 @@ export function FriendsPanel({user}){
   <div className="friend-shortcuts" aria-label="Atalhos de amigos">
    <a href="#friend-add"><Icon name="plus"/>Adicionar amigo</a>
    <a href="#friend-requests"><Icon name="bell"/>Solicitações <span>{data.incoming.length+data.outgoing.length}</span></a>
-   <a href="#friend-profile"><Icon name="user-round"/>Meu perfil</a>
+   <button className="friend-profile-button" type="button" aria-expanded={profileOpen} aria-controls={profileOpen?'friend-own-profile':undefined} onClick={()=>setProfileOpen(open=>!open)}><Icon name="user-round"/>{profileOpen?'Fechar meu perfil':'Ver meu perfil'}</button>
    <a href="#friend-list"><Icon name="users"/>Meus amigos</a>
   </div>
+  {profilePanel}
   {error&&<p className="alert" role="alert">{error}</p>}
   {notice&&<p className="notice" role="status">{notice}</p>}
   <section className="friend-card friend-identity" id="friend-profile"><div><p className="eyebrow">SEU PERFIL</p><h3>Seu nome para amizades</h3><p className="friend-help">Compartilhe seu usuário ou código para que outras pessoas encontrem você.</p></div><form className="friend-username-form" onSubmit={saveUsername}><label className="field"><span>Nome de usuário</span><div className="friend-username-input"><span aria-hidden="true">@</span><input autoComplete="off" maxLength={24} minLength={3} pattern="[a-zA-Z0-9_]{3,24}" required value={username} onChange={event=>setUsername(event.target.value)} aria-label="Nome de usuário"/></div></label><button className="primary" type="submit" disabled={busy||username===data?.username}>Salvar nome</button></form><div className="friend-invite"><div><span>Código de convite</span><code>{data?.invite_code}</code></div><button className="quiet" type="button" onClick={copyInviteCode}><Icon name="copy"/> Copiar</button></div></section>
