@@ -1,4 +1,5 @@
 import {validGithubUsername} from './github-username.js';
+import {isTaskIcon} from './task-icons.js';
 export const KEY = 'minha-rotina-v1';
 export const LABEL_COLORS = ['red','yellow','green','lime','blue','violet','rose','amber'];
 export const LABEL_COLOR_OPTIONS = ['red','yellow','green'];
@@ -31,7 +32,7 @@ export function days(a,b) { const out=[]; for(let d=a;d<=b;d=add(d,1)) out.push(
 export function week(s) { return add(s,-((date(s).getDay()+6)%7)); }
 export function month(s) { const d=date(s); return [iso(new Date(d.getFullYear(),d.getMonth(),1,12)),iso(new Date(d.getFullYear(),d.getMonth()+1,0,12))]; }
 export function labelsForDay(state,day) { const labels=state.labels?.[day]; if(typeof labels==='string')return labels.trim()?[{id:'legacy',text:labels,time:''}]:[]; return Array.isArray(labels)?labels:[]; }
-export function scheduled(state,day) { const tasks=state.tasks.flatMap(task=>{ if(task.archivedFrom && day>=task.archivedFrom) return []; const v=task.versions.filter(v=>v.from<=day).at(-1); return v?.days.includes(date(day).getDay()) ? [{id:task.id,name:v.name,description:v.description||'',time:v.time||'',endTime:v.endTime||'',done:!!state.done[`${day}:${task.id}`]}] : []; }); const rank=new Map((state.order?.[day]||[]).map((id,index)=>[id,index])); return tasks.sort((a,b)=>{const aRank=rank.get(a.id),bRank=rank.get(b.id);if(aRank===undefined)return bRank===undefined?0:1;if(bRank===undefined)return -1;return aRank-bRank;}); }
+export function scheduled(state,day) { const tasks=state.tasks.flatMap(task=>{ if(task.archivedFrom && day>=task.archivedFrom) return []; const v=task.versions.filter(v=>v.from<=day).at(-1); return v?.days.includes(date(day).getDay()) ? [{id:task.id,name:v.name,description:v.description||'',time:v.time||'',endTime:v.endTime||'',...(task.icon?{icon:task.icon}:{}),done:!!state.done[`${day}:${task.id}`]}] : []; }); const rank=new Map((state.order?.[day]||[]).map((id,index)=>[id,index])); return tasks.sort((a,b)=>{const aRank=rank.get(a.id),bRank=rank.get(b.id);if(aRank===undefined)return bRank===undefined?0:1;if(bRank===undefined)return -1;return aRank-bRank;}); }
 export function formatTaskTime(start,end='') { return start&&end?`${start} - ${end}`:start|| (end?`Até ${end}`:''); }
 export function estimateSleepMinutes(tasks,nextTasks) {
  const toMinutes=value=>{const match=typeof value==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.exec(value);return match?Number(value.slice(0,2))*60+Number(value.slice(3,5)):null;};
@@ -69,6 +70,7 @@ export function validate(x) {
  const ids=new Set();
  for(const t of x.tasks){
   if(typeof t.id!=='string'||!t.id||t.id.includes(':')||ids.has(t.id)||!Array.isArray(t.versions)||!t.versions.length||(t.archivedFrom&&!validDate(t.archivedFrom)))throw Error('Tarefa inválida no backup.');
+  if(t.icon!==undefined&&!isTaskIcon(t.icon))throw Error('Ícone da tarefa inválido no backup.');
   ids.add(t.id);
   let prev='';
   for(const v of t.versions){

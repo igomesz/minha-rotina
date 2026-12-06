@@ -16,6 +16,17 @@ const paths={
  'chevron-left':<path d="m15 18-6-6 6-6"/>,
  'chevron-right':<path d="m9 18 6-6-6-6"/>,
  'user-round':<><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></>,
+ 'bell':<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
+ 'bell-off':<><path d="M10 21h4M18 8a6 6 0 0 0-9.5-4.8M6 8c0 3.2-.6 5-1.6 6.2M3 3l18 18"/><path d="M7 17h14c0-2-3-2-3-9"/></>,
+ 'grid-2x2':<><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></>,
+ dumbbell:<><path d="M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12"/></>,
+ 'boxing-glove':<><path d="M8 11V8a3 3 0 0 1 6 0v2a3 3 0 0 1 6 2v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2a3 3 0 0 1 4-2Z"/><path d="M8 11h5M9 20v2h7v-2"/></>,
+ languages:<><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 19-5-9-5 9m2-4h6"/></>,
+ 'book-open':<><path d="M12 7v14M3 18V5a1 1 0 0 1 1-1h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"/></>,
+ 'book-open-check':<><path d="M12 7v14M3 18V5a1 1 0 0 1 1-1h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"/><path d="m15 12 1.5 1.5L19 11"/></>,
+ 'code-2':<><path d="m8 17-5-5 5-5M16 7l5 5-5 5M14 4l-4 16"/></>,
+ droplet:<><path d="M12 22a8 8 0 0 0 8-8c0-4-8-12-8-12S4 10 4 14a8 8 0 0 0 8 8Z"/><path d="M8 15a4 4 0 0 0 4 4"/></>,
+ 'person-running':<><circle cx="14" cy="4" r="2"/><path d="m7 21 3-6 4 2 2 4M19 11l-5 1-4-3-3 4H4m6-4 3-3 4 1 2 3"/></>,
  circle:<circle cx="12" cy="12" r="8"/>,
 };
 

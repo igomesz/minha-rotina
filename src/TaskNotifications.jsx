@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {today} from './model';
+import {Icon} from './Icon';
 
 const STORAGE_KEY='minha-rotina-lembretes-ativados';
 
@@ -79,9 +80,8 @@ export function TaskNotifications({tasks,labels=[],day,visible,userId,permission
 
  async function toggle(){
   if(enabled){
-   setEnabled(false);
-   try{localStorage.setItem(STORAGE_KEY,'false');}catch{setMessage('Não foi possível salvar essa preferência neste dispositivo.');}
-   setMessage('Lembretes desativados neste dispositivo.');
+   try{localStorage.setItem(STORAGE_KEY,'false');setEnabled(false);setMessage('Lembretes desativados neste dispositivo.');}
+   catch{setMessage('Não foi possível salvar essa preferência neste dispositivo.');}
    return;
   }
   if(permission==='unsupported'){setMessage('Este navegador não oferece notificações.');return;}
@@ -99,7 +99,7 @@ export function TaskNotifications({tasks,labels=[],day,visible,userId,permission
  }
 
  return target&&visible?createPortal(<div className="notification-controls">
-  <button type="button" className="quiet notification-toggle" disabled={permission==='unsupported'} onClick={toggle}>{enabled?'Desativar lembretes do dia':'Ativar lembretes do dia'}</button>
-  <p className="hint" role="status">{message||'Inclui os avisos de tarefas e “Importante hoje”; mantenha o app aberto.'}</p>
+  <button type="button" className="quiet notification-toggle" disabled={permission==='unsupported'} aria-pressed={enabled} aria-label={permission==='unsupported'?'Notificações não disponíveis neste navegador':enabled?'Desativar lembretes do dia':'Ativar lembretes do dia'} title={message} onClick={toggle}><Icon name={enabled?'bell':'bell-off'} size={17}/></button>
+  <span className="visually-hidden" role="status" aria-live="polite">{message}</span>
  </div>,target):null;
 }
