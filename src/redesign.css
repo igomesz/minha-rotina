@@ -2232,3 +2232,209 @@ h2, h3 { font-weight: 650; }
   .pomodoro-study-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .pomodoro-study-period { min-height: 76px; padding: 11px; }
 }
+
+.app.pomodoro-focus-screen {
+  --pomodoro-focus: #AF4949;
+  --bg: var(--pomodoro-focus);
+  --surface: #FFFFFF1A;
+  --surface-raised: #FFFFFF1A;
+  --border: #FFFFFF40;
+  --border-strong: #FFFFFF80;
+  --text: #FFFFFF;
+  --muted: #FFFFFF;
+  --danger: #FFFFFF;
+  --focus: #FFFFFF;
+  --accent: #FFFFFF;
+  --accent-bright: #FFFFFF;
+  --accent-strong: #FFFFFF;
+  --accent-ink: var(--pomodoro-focus);
+  --accent-wash: #FFFFFF24;
+  --active-bg: #FFFFFF;
+  --active-text: var(--pomodoro-focus);
+  --tag: #FFFFFF;
+  --tag-wash: #FFFFFF24;
+  --success: #FFFFFF;
+  --success-wash: #FFFFFF24;
+  --gold: #FFFFFF;
+  --primary-bg: #FFFFFF;
+  --primary-text: #AF4949;
+  --primary-hover: #F7F7F7;
+  background: var(--pomodoro-focus);
+}
+.app:not(.auth-page).pomodoro-focus-screen,
+.app.light:not(.auth-page).pomodoro-focus-screen { background: var(--pomodoro-focus); }
+.app:not(.auth-page).pomodoro-focus-screen > aside,
+.app.light:not(.auth-page).pomodoro-focus-screen > aside { background: var(--pomodoro-focus); border-color: #FFFFFF80; }
+.app.pomodoro-focus-screen .pomodoro-page .card {
+  --bg: var(--pomodoro-focus);
+  --surface: #FFFFFF1A;
+  --surface-raised: #FFFFFF1A;
+  --border: #FFFFFF40;
+  --border-strong: #FFFFFF80;
+  --text: #FFFFFF;
+  --muted: #FFFFFF;
+  --accent: #FFFFFF;
+  --accent-ink: var(--pomodoro-focus);
+  --accent-wash: #FFFFFF24;
+  --primary-bg: #FFFFFF;
+  --primary-text: var(--pomodoro-focus);
+  --primary-hover: #F7F7F7;
+  color: var(--text);
+  background: #FFFFFF1A;
+  border-color: #FFFFFF24;
+}
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-ring {
+  background: conic-gradient(#FFFFFF var(--pomodoro-progress), #FFFFFF40 0);
+}
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-ring > div {
+  border-color: #FFFFFF80;
+  background: var(--pomodoro-focus);
+}
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-ring strong,
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-ring span,
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-step-label { color: #FFFFFF; }
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-status.status-running,
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-status.status-finished {
+  border-color: #FFFFFF40;
+  color: #FFFFFF;
+  background: #FFFFFF1A;
+}
+.app.pomodoro-focus-screen .pomodoro-page .pomodoro-focus .pomodoro-modes button.selected {
+  border-color: #FFFFFF40;
+  color: #FFFFFF;
+  background: #913E3E;
+}
+
+.calendar-cell {
+  position: relative;
+  display: block;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+.calendar .calendar-cell .day {
+  min-height: 108px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 10px 8px;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 26%, var(--surface-raised)) var(--completion),
+    var(--surface-raised) var(--completion)
+  );
+}
+.calendar .calendar-cell .day > span.calendar-day-number {
+  color: var(--text);
+  font-size: clamp(17px, 1.8vw, 22px);
+  font-weight: 700;
+  line-height: 1;
+}
+.calendar-today-marker {
+  padding: 2px 5px;
+  border-radius: 999px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.calendar .calendar-cell .day strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.calendar .calendar-cell .day.current {
+  border: 2px solid var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.calendar-labels {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 3px;
+  margin-top: auto;
+}
+.calendar .calendar-cell .calendar-label {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calendar .calendar-cell .label-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: .6;
+}
+.calendar .calendar-cell .label-shortcut svg { width: 14px; height: 14px; }
+.calendar .calendar-cell .label-shortcut:hover,
+.calendar .calendar-cell .label-shortcut:focus-visible { opacity: 1; }
+.calendar + .legend .gradient {
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, var(--surface-raised), color-mix(in srgb, var(--accent) 26%, var(--surface-raised)));
+}
+
+@media (max-width: 760px) {
+  .calendar { gap: 4px; }
+  .calendar .calendar-cell .day {
+    min-height: 76px;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px 5px;
+    border-radius: 8px;
+  }
+  .calendar .calendar-cell .day > span.calendar-day-number {
+    margin-top: 13px;
+    font-size: clamp(16px, 4.7vw, 19px);
+  }
+  .calendar-today-marker {
+    padding: 2px 4px;
+    font-size: 8px;
+  }
+  .calendar .calendar-cell .day strong { font-size: 10px; }
+  .calendar-labels {
+    display: flex;
+    min-height: 7px;
+    flex: 0 0 7px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 3px;
+    overflow: hidden;
+  }
+  .calendar .calendar-cell .calendar-label {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--label-color);
+    border-color: var(--label-color);
+    font-size: 0;
+    line-height: 1;
+  }
+  .calendar-label-text,
+  .calendar .calendar-cell .calendar-label time { display: none; }
+  .calendar .calendar-cell .label-shortcut {
+    position: absolute;
+    z-index: 1;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    width: 22px;
+    min-width: 22px;
+    min-height: 22px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 0;
+  }
+  .calendar .calendar-cell .label-shortcut-text { display: none; }
+  .calendar .calendar-cell .label-shortcut svg { width: 14px; height: 14px; }
+}
