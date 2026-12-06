@@ -12,6 +12,8 @@ test('associa ícones a nomes de tarefas em português e usa um padrão',()=>{
  assert.equal(taskIconFor('Leitura diária'),'book-open-check');
  assert.equal(taskIconFor('Beber água'),'droplet');
  assert.equal(taskIconFor('Dormir cedo'),'moon');
+ assert.equal(taskIconFor('Rezar'),'hands-praying');
+ assert.equal(taskIconFor('Momento de oração'),'hands-praying');
  assert.equal(taskIconFor('Correr'),'person-running');
  assert.equal(taskIconFor('Alongamento'),'list-checks');
 });
@@ -25,5 +27,7 @@ test('ícone manual prevalece e ícone de tarefa persiste sem quebrar backups an
  const withIcon=validate({...empty(),tasks:[{...task,icon:'moon'}]});
  assert.equal(scheduled(withIcon,'2026-12-07')[0].icon,'moon');
  assert.equal(isTaskIcon('moon'),true);
+ assert.equal(isTaskIcon('hands-praying'),true);
+ assert.equal(taskIconFor('Rezar','book-open'),'book-open');
  assert.throws(()=>validate({...empty(),tasks:[{...task,icon:'not-an-icon'}]}));
 });

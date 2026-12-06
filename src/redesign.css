@@ -1883,7 +1883,24 @@ h2, h3 { font-weight: 650; }
 .task-routine-icon svg { width: 21px; height: 21px; }
 .task-icon-picker { margin: 0 0 20px; padding: 0; border: 0; }
 .task-icon-picker legend { margin-bottom: 10px; }
+.task-icon-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  text-align: left;
+}
+.task-icon-trigger span { flex: 1; }
+.task-icon-trigger svg { width: 20px; height: 20px; }
+.task-icon-trigger:hover { border-color: var(--accent); background: var(--surface-raised); }
 .task-icon-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 7px; }
+.task-icon-picker .task-icon-options { margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .task-icon-option {
   display: flex;
   min-width: 0;
