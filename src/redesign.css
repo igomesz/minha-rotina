@@ -870,6 +870,7 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --color-forest-sage: #476664;
   --color-forest-mist: #D3E2DE;
   --color-forest-highlight: #72D6B2;
+  --color-pomodoro-red: #B84F56;
   --color-ritual-orange: #F95831;
   --color-focus-paper: #FFFFFF;
   --color-black-pearl: var(--color-forest-shadow);
@@ -915,9 +916,9 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --tag-wash: color-mix(in srgb, var(--tag) 8%, transparent);
   --danger: var(--color-ritual-orange);
   --focus: var(--color-forest-highlight);
-  --score-low: var(--color-forest-highlight);
-  --score-mid: var(--color-forest-sage);
-  --score-high: var(--color-forest-mist);
+  --score-low: #C36E72;
+  --score-mid: #C3A15D;
+  --score-high: var(--color-forest-highlight);
   --success: var(--color-forest-mist);
   --success-wash: color-mix(in srgb, var(--success) 10%, transparent);
   --gold: var(--color-forest-highlight);
@@ -925,7 +926,7 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --primary-bg: var(--color-forest-highlight);
   --primary-text: var(--color-forest-shadow);
   --primary-hover: color-mix(in srgb, var(--color-forest-highlight) 84%, white);
-  --pomodoro-focus: var(--color-ritual-orange);
+  --pomodoro-focus: var(--color-pomodoro-red);
   --card-radius: 24px;
   --card-shadow: 0 12px 32px color-mix(in srgb, var(--color-forest-shadow) 35%, transparent);
   --space-1: 4px;
@@ -967,9 +968,9 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --tag-wash: color-mix(in srgb, var(--tag) 8%, transparent);
   --danger: var(--color-ritual-orange);
   --focus: var(--color-forest-deep);
-  --score-low: var(--color-forest-highlight);
-  --score-mid: var(--color-forest-sage);
-  --score-high: var(--color-forest-deep);
+  --score-low: #A84E54;
+  --score-mid: #8F6D2F;
+  --score-high: #2F765E;
   --success: var(--color-forest-deep);
   --success-wash: color-mix(in srgb, var(--success) 10%, transparent);
   --gold: var(--color-forest-highlight);
@@ -977,7 +978,7 @@ legend { margin-bottom: 10px; font-size: 13px; }
   --primary-bg: var(--color-forest-highlight);
   --primary-text: var(--color-forest-shadow);
   --primary-hover: color-mix(in srgb, var(--color-forest-highlight) 84%, white);
-  --pomodoro-focus: var(--color-ritual-orange);
+  --pomodoro-focus: var(--color-pomodoro-red);
   --card-shadow: 0 8px 24px color-mix(in srgb, var(--color-forest-shadow) 10%, transparent);
   --color-urgency-high: var(--color-forest-highlight);
   --color-urgency-medium: var(--color-forest-deep);
@@ -1988,7 +1989,7 @@ h2, h3 { font-weight: 650; }
 }
 
 .app.pomodoro-focus-screen {
-  --pomodoro-focus: var(--color-ritual-orange);
+  --pomodoro-focus: var(--color-pomodoro-red);
   --bg: var(--pomodoro-focus);
   --surface: color-mix(in srgb, var(--color-focus-paper) 10%, transparent);
   --surface-raised: color-mix(in srgb, var(--color-focus-paper) 10%, transparent);
@@ -2313,21 +2314,55 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
   color: var(--color-forest-shadow);
   background: var(--color-forest-highlight);
 }
-.pomodoro-compact.pomodoro-focus { --pomodoro-focus: var(--color-forest-highlight); }
-.pomodoro-compact-controls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-top: 8px;
+.app:not(.auth-page) .header-actions .theme-toggle {
+  display: grid;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  place-items: center;
+  padding: 0;
 }
-.pomodoro-compact-controls button {
+.app:not(.auth-page) .header-actions .theme-toggle svg { width: 19px; height: 19px; }
+.app:not(.auth-page) .pomodoro-compact .pomodoro-center {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+}
+.app:not(.auth-page) .pomodoro-compact .pomodoro-ring {
+  width: clamp(168px, 44vw, 196px);
+  height: clamp(168px, 44vw, 196px);
+  flex: 0 0 auto;
+  margin: 4px 0 12px;
+  padding: 8px;
+}
+.app:not(.auth-page) .pomodoro-compact .pomodoro-ring strong {
+  font-size: clamp(36px, 10vw, 44px);
+}
+.app:not(.auth-page) .pomodoro-compact .pomodoro-compact-controls {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.app:not(.auth-page) .pomodoro-compact .pomodoro-compact-controls button {
   min-width: 0;
-  min-height: 32px;
-  padding: 5px 9px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 11px;
+  min-height: 40px;
+  padding: 6px 5px;
+  border-radius: 11px;
+  font-size: 12px;
   line-height: 1.2;
+}
+.app:not(.auth-page) .pomodoro-compact .pomodoro-summary {
+  width: 100%;
+  text-align: center;
+}
+.app:not(.auth-page) .pomodoro-compact .pomodoro-completions { margin-bottom: 4px; font-size: 11px; }
+.app:not(.auth-page) .pomodoro-compact .pomodoro-task { font-size: 11px; }
+.pomodoro-compact-controls {
+  display: grid;
 }
 
 @media (max-width: 760px) {
@@ -2374,5 +2409,16 @@ button:active:not(:disabled), .button:active:not(:disabled) { transform: scale(.
   .app:not(.auth-page) .calendar .calendar-cell .label-shortcut svg {
     width: 9px;
     height: 9px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring {
+    width: clamp(168px, 44vw, 196px);
+    height: clamp(168px, 44vw, 196px);
+    flex-basis: auto;
+  }
+  .app:not(.auth-page) .pomodoro-compact .pomodoro-ring strong {
+    font-size: clamp(36px, 10vw, 44px);
   }
 }
