@@ -17,7 +17,7 @@ Aplicativo web pessoal para acompanhar a rotina do dia a dia: marque as tarefas 
 - **Urgência das etiquetas:** vermelho para alta, amarelo para média e verde para baixa; etiquetas antigas continuam compatíveis.
 - **Conta própria:** login por e-mail e senha, com os dados na nuvem. O que é marcado no celular aparece no computador.
 - **Amigos:** envie e aceite solicitações por nome de usuário, e-mail ou código de convite. Amigos veem apenas percentuais de conclusão, sequências, horas de Pomodoro e um resumo mensal; tarefas e seus nomes continuam privados também no banco de dados.
-- **Notificações:** com permissão, avisa sobre tarefas próximas, a nota “Importante hoje” ao abrir o app no dia e o fim de etapas do Pomodoro. As mensagens são genéricas para não expor nomes, horários ou notas na tela bloqueada. Sons e notificações dependem do app estar aberto ou recentemente em segundo plano; não há alarmes garantidos com o navegador fechado ou o celular bloqueado por muito tempo.
+- **Notificações:** com permissão, tarefas e etiquetas com horário avisam pelo nome até 15 minutos antes; etiquetas sem horário aparecem no lembrete do dia. O app também avisa ao fim de etapas do Pomodoro. Lembretes agendados dependem do app estar aberto ou recentemente em segundo plano; não há alarmes garantidos com o navegador fechado ou o celular bloqueado por muito tempo.
 - **Instalável (PWA):** pode ser adicionado à tela inicial do celular e abre como um aplicativo. Notificações diárias com o app fechado exigiriam Web Push e um gatilho de servidor agendado, não incluídos nesta versão.
 - **Compartilhamento:** use o botão de compartilhar; se o navegador não oferecer essa opção, o link é copiado.
 - **Gráfico de contribuições do GitHub (opcional):** mostra o gráfico público de quem informar o nome de usuário.
@@ -51,7 +51,7 @@ As capturas usam dados fictícios de demonstração, sem informações pessoais.
 ### Hoje
 
 <p align="center">
-  <img src="docs/screenshots/hoje.png" alt="Tela Hoje com a identidade Amanhecer, Pomodoro e etiquetas por urgência" width="900">
+  <img src="docs/screenshots/hoje.png" alt="Tela Hoje com frase, Pomodoro, etiquetas, tarefas e progresso diário" width="900">
 </p>
 
 ### Semana
