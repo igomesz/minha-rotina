@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {today} from './model';
 import {NotificationBell} from './NotificationBell';
+import {getTimedTaskReminders,getUntimedLabelReminder} from './task-reminders.js';
 
 const STORAGE_KEY='minha-rotina-lembretes-ativados';
 
@@ -10,19 +11,17 @@ function readEnabled(){
  catch{return false;}
 }
 
-function minutesUntil(day,time){
- const now=new Date();
- const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(now);
- const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
- const current=Date.UTC(Number(values.year),Number(values.month)-1,Number(values.day),Number(values.hour),Number(values.minute),Number(values.second));
- const target=Date.UTC(Number(day.slice(0,4)),Number(day.slice(5,7))-1,Number(day.slice(8,10)),Number(time.slice(0,2)),Number(time.slice(3,5)));
- return (target-current)/60000;
+async function showReminder(title,body,tag){
+ const registration=await navigator.serviceWorker?.getRegistration();
+ const options={body,tag,icon:'/icon-192.png',badge:'/icon-192.png',data:{url:'/'}};
+ if(registration?.showNotification)await registration.showNotification(title,options);
+ else new Notification(title,options);
 }
 
 export function TaskNotifications({tasks,labels=[],day,visible,userId,permission:sharedPermission,onPermissionChange=()=>{}}){
  const [enabled,setEnabled]=useState(readEnabled);
  const [permission,setPermission]=useState(()=>('Notification'in window?Notification.permission:'unsupported'));
- const [message,setMessage]=useState(()=>('Notification'in window?'Ative os avisos de tarefas e de “Importante hoje”.':'Este navegador não oferece notificações.'));
+ const [message,setMessage]=useState(()=>('Notification'in window?'Ative lembretes com o nome das tarefas e etiquetas.':'Este navegador não oferece notificações.'));
  const [target,setTarget]=useState(null);
 
  useEffect(()=>{setTarget(visible?document.getElementById('task-notifications'):null);},[visible]);
@@ -32,51 +31,33 @@ export function TaskNotifications({tasks,labels=[],day,visible,userId,permission
   if(!enabled||permission!=='granted')return undefined;
   const check=async()=>{
    if(day!==today())return;
-   if(labels.length){
-    const key=`minha-rotina-etiqueta-diaria:${userId||'local'}:${day}`;
+   const dailyLabelReminder=getUntimedLabelReminder(labels);
+   if(dailyLabelReminder){
+    const key=`minha-rotina-etiqueta-diaria:v2:${userId||'local'}:${day}`;
     try{
      if(!localStorage.getItem(key)){
+      await showReminder(dailyLabelReminder.title,dailyLabelReminder.body,key);
       localStorage.setItem(key,'true');
-      const registration=await navigator.serviceWorker?.getRegistration();
-      const title='Importante hoje';
-      const body='Confira suas etiquetas importantes no app Minha rotina.';
-      if(registration?.showNotification)await registration.showNotification(title,{body,tag:key,icon:'/icon-192.png',badge:'/icon-192.png',data:{url:'/'}});
-      else new Notification(title,{body,tag:key,icon:'/icon-192.png'});
      }
     }catch{
-     try{localStorage.removeItem(key);}catch{
-      setMessage('Não foi possível registrar ou mostrar o lembrete de hoje. Confira as permissões e o armazenamento do navegador.');
-      return;
-     }
      setMessage('Não foi possível mostrar o lembrete de hoje. Confira as permissões de notificação do navegador.');
     }
    }
-   for(const task of tasks){
-    if(!task.time||task.done)continue;
-    const remaining=minutesUntil(day,task.time);
-    if(remaining<=0||remaining>15)continue;
-    const key=`minha-rotina-lembrete:${day}:${task.id}:${task.time}`;
+   for(const reminder of getTimedTaskReminders(tasks,labels,day)){
+    const key=`minha-rotina-lembrete:v2:${userId||'local'}:${day}:${reminder.key}`;
     try{
      if(localStorage.getItem(key))continue;
+     await showReminder(reminder.title,reminder.body,key);
      localStorage.setItem(key,'true');
-     const registration=await navigator.serviceWorker?.getRegistration();
-     const title='Sua próxima tarefa';
-     const body='Uma tarefa agendada está próxima. Abra o app para ver os detalhes.';
-     if(registration?.showNotification)await registration.showNotification(title,{body,tag:key,icon:'/icon-192.png',badge:'/icon-192.png',data:{url:'/'}});
-     else new Notification(title,{body,tag:key,icon:'/icon-192.png'});
     }catch{
-     try{localStorage.removeItem(`minha-rotina-lembrete:${day}:${task.id}:${task.time}`);}catch{
-      setMessage('Não foi possível registrar ou mostrar o lembrete. Confira o armazenamento e as permissões do navegador.');
-      return;
-     }
      setMessage('Não foi possível mostrar o lembrete. Confira as permissões de notificação do navegador.');
     }
    }
   };
-  check();
-  const timer=window.setInterval(check,15000);
+  void check();
+  const timer=window.setInterval(()=>{void check();},15000);
   return()=>window.clearInterval(timer);
- },[day,enabled,permission,tasks,labels]);
+ },[day,enabled,permission,tasks,labels,userId]);
 
  async function toggle(){
   if(enabled){
@@ -92,7 +73,7 @@ export function TaskNotifications({tasks,labels=[],day,visible,userId,permission
    if(result!=='granted'){setMessage(result==='denied'?'Permissão negada. Ative as notificações nas configurações do navegador.':'Permissão de notificação não concedida.');return;}
    localStorage.setItem(STORAGE_KEY,'true');
    setEnabled(true);
-   setMessage('Avisos ativados. As notificações mostram mensagens genéricas para proteger seus dados; mantenha o app aberto.');
+   setMessage('Ativado: tarefas e etiquetas com horário avisam 15 min antes; etiquetas sem horário mostram o nome no lembrete de hoje. Mantenha o app aberto.');
   }catch{
    setMessage('Não foi possível ativar as notificações neste navegador.');
   }
