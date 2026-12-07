@@ -3,6 +3,7 @@ import{createFriendsStore}from'./friends.js';
 import{Icon}from'./Icon';
 import{supabase}from'./supabase';
 import{today}from'./model.js';
+import {formatStudyTime} from './study-time.js';
 import'./friends.css';
 
 const currentMonth=()=>`${today().slice(0,7)}-01`;
@@ -13,7 +14,6 @@ const shiftMonth=(value,amount)=>{
 };
 const monthLabel=value=>new Date(`${value.slice(0,7)}-01T12:00:00`).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
 const completion=value=>value===null?'—':`${Math.round(value)}%`;
-const studyHours=seconds=>`${(seconds/3600).toLocaleString('pt-BR',{maximumFractionDigits:1})} h`;
 const errorText=error=>{
  if(error?.code==='23505')return 'Esse nome de usuário já está sendo usado.';
  if(error?.code==='22023'&&/cannot add yourself/i.test(error.message||''))return 'Você não pode enviar uma solicitação para sua própria conta.';
@@ -77,7 +77,7 @@ function FriendProfile({friend,month,onMonthChange,onBack}){
    <section className="friend-stats-section" aria-label="Horas de estudo com Pomodoro">
     <h3>Horas de estudo com Pomodoro</h3>
     <div className="friend-metric-grid friend-study-grid">
-     {[['Hoje',stats.study_seconds.today],['Esta semana',stats.study_seconds.week],['Este mês',stats.study_seconds.month],['Total',stats.study_seconds.all_time]].map(([label,value])=><article className="friend-metric" key={label}><span>{label}</span><strong>{studyHours(value)}</strong></article>)}
+     {[['Hoje',stats.study_seconds.today],['Esta semana',stats.study_seconds.week],['Este mês',stats.study_seconds.month],['Total',stats.study_seconds.all_time]].map(([label,value])=><article className="friend-metric" key={label}><span>{label}</span><strong>{formatStudyTime(Math.floor(value/60))}</strong></article>)}
     </div>
    </section>
    <section className="friend-stats-section friend-month-section">

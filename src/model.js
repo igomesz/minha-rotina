@@ -32,7 +32,8 @@ export function days(a,b) { const out=[]; for(let d=a;d<=b;d=add(d,1)) out.push(
 export function week(s) { return add(s,-((date(s).getDay()+6)%7)); }
 export function month(s) { const d=date(s); return [iso(new Date(d.getFullYear(),d.getMonth(),1,12)),iso(new Date(d.getFullYear(),d.getMonth()+1,0,12))]; }
 export function labelsForDay(state,day) { const labels=state.labels?.[day]; if(typeof labels==='string')return labels.trim()?[{id:'legacy',text:labels,time:''}]:[]; return Array.isArray(labels)?labels:[]; }
-export function scheduled(state,day) { const tasks=state.tasks.flatMap(task=>{ if(task.archivedFrom && day>=task.archivedFrom) return []; const v=task.versions.filter(v=>v.from<=day).at(-1); return v?.days.includes(date(day).getDay()) ? [{id:task.id,name:v.name,description:v.description||'',time:v.time||'',endTime:v.endTime||'',...(task.icon?{icon:task.icon}:{}),done:!!state.done[`${day}:${task.id}`]}] : []; }); const rank=new Map((state.order?.[day]||[]).map((id,index)=>[id,index])); return tasks.sort((a,b)=>{const aRank=rank.get(a.id),bRank=rank.get(b.id);if(aRank===undefined)return bRank===undefined?0:1;if(bRank===undefined)return -1;return aRank-bRank;}); }
+export function scheduled(state,day) { const overrides=state.dayOverrides?.[day]||{};const tasks=state.tasks.flatMap(task=>{ if(task.onlyOn&&!task.onlyOn.includes(day)||task.archivedFrom&&day>=task.archivedFrom)return [];const override=overrides[task.id];if(override?.deleted)return [];const v=override||task.versions.filter(v=>v.from<=day).at(-1);return v?.days.includes(date(day).getDay())?[{id:task.id,name:v.name,description:v.description||'',time:v.time||'',endTime:v.endTime||'',...((override?.icon??task.icon)?{icon:override?.icon??task.icon}:{}),done:!!state.done[`${day}:${task.id}`]}]:[];}); const rank=new Map((state.order?.[day]||[]).map((id,index)=>[id,index])); return tasks.sort((a,b)=>{const aRank=rank.get(a.id),bRank=rank.get(b.id);if(aRank===undefined)return bRank===undefined?0:1;if(bRank===undefined)return -1;return aRank-bRank;}); }
+export function overrideTaskForDay(state,taskId,fields,day){const dayOverrides=state.dayOverrides||{},currentDayOverrides=dayOverrides[day]||{};return {...state,dayOverrides:{...dayOverrides,[day]:{...currentDayOverrides,[taskId]:fields===null?{deleted:true}:{...fields,days:[...fields.days]}}}};}
 export function formatTaskTime(start,end='') { return start&&end?`${start} - ${end}`:start|| (end?`Até ${end}`:''); }
 export function estimateSleepMinutes(tasks,nextTasks) {
  const toMinutes=value=>{const match=typeof value==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.exec(value);return match?Number(value.slice(0,2))*60+Number(value.slice(3,5)):null;};
@@ -52,6 +53,18 @@ export function completionStreaks(state,through=today()) {
  const start=add(through,-3649),activity=new Map();
  for(const task of state.tasks){
   const taskEnd=task.archivedFrom?add(task.archivedFrom,-1):through;
+  if(task.onlyOn){
+   for(const day of task.onlyOn){
+    if(day<start||day>through||day>taskEnd)continue;
+    const version=task.versions.filter(item=>item.from<=day).at(-1),override=state.dayOverrides?.[day]?.[task.id],effective=override||version;
+    if(!effective||override?.deleted||!effective.days.includes(date(day).getDay()))continue;
+    const count=activity.get(day)||{scheduled:0,completed:0};
+    count.scheduled++;
+    if(state.done[`${day}:${task.id}`])count.completed++;
+    activity.set(day,count);
+   }
+   continue;
+  }
   for(let index=0;index<task.versions.length;index++){
    const version=task.versions[index];
    if(version.from>through)break;
@@ -68,6 +81,18 @@ export function completionStreaks(state,through=today()) {
      if(state.done[`${day}:${task.id}`])count.completed++;
      activity.set(day,count);
     }
+   }
+  }
+  for(const [day,overrides] of Object.entries(state.dayOverrides||{})){
+   if(day<start||day>through)continue;
+   for(const [taskId,override] of Object.entries(overrides)){
+    const task=state.tasks.find(item=>item.id===taskId);
+    if(!task||task.onlyOn)continue;
+    const baseVersion=task.versions.filter(item=>item.from<=day).at(-1),isBaseScheduled=Boolean(baseVersion&&(!task.archivedFrom||day<task.archivedFrom)&&baseVersion.days.includes(date(day).getDay()));
+    let count=activity.get(day)||{scheduled:0,completed:0};
+    if(isBaseScheduled){count.scheduled--;if(state.done[`${day}:${taskId}`])count.completed--;}
+    if(!override.deleted&&override.days.includes(date(day).getDay())){count.scheduled++;if(state.done[`${day}:${taskId}`])count.completed++;}
+    if(count.scheduled>0)activity.set(day,count);else activity.delete(day);
    }
   }
  }
@@ -102,7 +127,7 @@ export function validate(x) {
  if(!x||x.version!==1||!Array.isArray(x.tasks)||x.tasks.length>10000||!x.done||typeof x.done!=='object'||Array.isArray(x.done)) throw Error('Arquivo de backup inválido.');
  const ids=new Set();
  for(const t of x.tasks){
-  if(typeof t.id!=='string'||!t.id||t.id.includes(':')||ids.has(t.id)||!Array.isArray(t.versions)||!t.versions.length||(t.archivedFrom&&!validDate(t.archivedFrom)))throw Error('Tarefa inválida no backup.');
+  if(typeof t.id!=='string'||!t.id||t.id.includes(':')||ids.has(t.id)||!Array.isArray(t.versions)||!t.versions.length||(t.archivedFrom&&!validDate(t.archivedFrom))||(t.onlyOn!==undefined&&(!Array.isArray(t.onlyOn)||!t.onlyOn.length||new Set(t.onlyOn).size!==t.onlyOn.length||t.onlyOn.some(day=>!validDate(day)))))throw Error('Tarefa inválida no backup.');
   if(t.icon!==undefined&&!isTaskIcon(t.icon))throw Error('Ícone da tarefa inválido no backup.');
   ids.add(t.id);
   let prev='';
@@ -116,6 +141,7 @@ export function validate(x) {
  for(const task of x.tasks)for(const version of task.versions){if(version.endTime!==undefined&&!validTime(version.endTime))throw Error('Horário final inválido no backup.');if(version.time&&version.endTime&&version.endTime<=version.time)throw Error('O horário final deve ser depois do horário inicial.');}
  if(x.labels!==undefined)for(const labels of Object.values(x.labels))if(Array.isArray(labels))for(const label of labels)if(label.color!==undefined&&!LABEL_COLORS.includes(label.color))throw Error('Cor de etiqueta inválida no backup.');
  if(x.order!==undefined){if(!x.order||typeof x.order!=='object'||Array.isArray(x.order))throw Error('Ordem das tarefas inválida no backup.');for(const [d,order] of Object.entries(x.order)){if(!validDate(d)||!Array.isArray(order)||order.length>10000||new Set(order).size!==order.length||order.some(id=>typeof id!=='string'||!ids.has(id)))throw Error('Ordem das tarefas inválida no backup.');}}
+ if(x.dayOverrides!==undefined){if(!x.dayOverrides||typeof x.dayOverrides!=='object'||Array.isArray(x.dayOverrides))throw Error('Alterações diárias inválidas no backup.');for(const [day,overrides] of Object.entries(x.dayOverrides)){if(!validDate(day)||!overrides||typeof overrides!=='object'||Array.isArray(overrides))throw Error('Alterações diárias inválidas no backup.');for(const [id,override] of Object.entries(overrides)){if(!ids.has(id)||!override||typeof override!=='object'||Array.isArray(override))throw Error('Alteração diária inválida no backup.');if(override.deleted===true){if(Object.keys(override).some(key=>key!=='deleted'))throw Error('Alteração diária inválida no backup.');continue;}if(typeof override.name!=='string'||!override.name.trim()||override.name.length>100||(override.description!==undefined&&(typeof override.description!=='string'||override.description.length>1000))||!Array.isArray(override.days)||new Set(override.days).size!==override.days.length||override.days.some(d=>!Number.isInteger(d)||d<0||d>6)||(override.time!==undefined&&!validTime(override.time))||(override.endTime!==undefined&&!validTime(override.endTime))||(override.time&&override.endTime&&override.endTime<=override.time)||(override.icon!==undefined&&override.icon!==''&&!isTaskIcon(override.icon)))throw Error('Alteração diária inválida no backup.');}}}
  if(x.pomodoro!==undefined)validatePomodoro(x.pomodoro,ids);
  if(x.githubUsername!==undefined&&x.githubUsername!==''&&!validGithubUsername(x.githubUsername))throw Error('Usuário do GitHub inválido no backup.');
  return x;

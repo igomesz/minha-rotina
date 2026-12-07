@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import{Icon}from'./Icon';
 import {NotificationBell} from './NotificationBell';
+import {formatStudyTime} from './study-time.js';
 export {playPomodoroSound,unlockPomodoroAudio} from './pomodoro-audio';
 
 const modes=[
@@ -132,10 +133,6 @@ export function PomodoroPanel({
  </section>;
 }
 
-function formatStudyHours(seconds){
- return `${(seconds/3600).toLocaleString('pt-BR',{maximumFractionDigits:2})} h`;
-}
-
 export function PomodoroStudySummary({stats,loading,error}){
  const periods=[
   ['HOJE',stats.todaySeconds],
@@ -146,7 +143,7 @@ export function PomodoroStudySummary({stats,loading,error}){
  return <section className="card pomodoro-study-card" aria-labelledby="pomodoro-study-title">
   <div className="pomodoro-study-heading"><div><p className="eyebrow">ACOMPANHAMENTO</p><h2 id="pomodoro-study-title">Tempo de estudo</h2></div></div>
   <div className="pomodoro-study-grid" aria-busy={loading}>
-   {periods.map(([label,seconds])=><div className="pomodoro-study-period" key={label}><span>{label}</span><strong>{loading?'—':formatStudyHours(seconds)}</strong></div>)}
+   {periods.map(([label,seconds])=><div className="pomodoro-study-period" key={label}><span>{label}</span><strong>{loading?'—':formatStudyTime(Math.floor(seconds/60))}</strong></div>)}
   </div>
   {error&&<p className="alert" role="alert">{error}</p>}
  </section>;
