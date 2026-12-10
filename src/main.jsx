@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState}from'react';
 import{createRoot}from'react-dom/client';
+import{Analytics}from'@vercel/analytics/react';
 import{KEY,today,date,iso,add,days,week,month,scheduled,score,average,completionStreaks,reviseTask,overrideTaskForDay,empty,validate,labelsForDay,dailyQuote,formatTaskTime,defaultPomodoro,labelUrgencyColor}from'./model';
 import{LabelManager}from'./LabelManager';
 import './style.css';
@@ -187,7 +188,7 @@ function App({user}){
  {labelOpen&&<LabelManager key={labelDate} date={labelDate} onDateChange={setLabelDate} dayLabel={fmt(labelDate,{day:'numeric',month:'long',year:'numeric'})} labels={labelsForDay(state,labelDate)} locked={locked} onAdd={addLabel} onUpdate={updateLabel} onRemove={removeLabel} onClose={()=>setLabelOpen(false)}/>}
  {editing&&<div className="overlay"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="form-title"><form onSubmit={submit}><h2 id="form-title">{editing==='new'?'Nova tarefa':'Editar tarefa'}</h2><label className="field">Nome da tarefa<input autoFocus maxLength={100} required value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: Estudar inglês"/></label><TaskIconPicker name={name} value={taskIcon} onChange={setTaskIcon}/><TaskTimeRangeFields start={time} end={endTime} onChange={(start,end)=>{setTime(start);setEndTime(end);}}/><label className="field">Descrição <span className="optional">(opcional)</span><textarea maxLength={1000} rows={4} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Ex.: Estudar 20 minutos, revisar vocabulário e ouvir um áudio."/><span className="field-count">{description.length}/1000</span></label>{!editingForToday&&<fieldset><legend>Dias da semana</legend><div className="day-options">{[1,2,3,4,5,6,0].map(d=><button type="button" key={d} aria-pressed={chosen.includes(d)} className={chosen.includes(d)?'chosen':''} onClick={()=>setChosen(chosen.includes(d)?chosen.filter(x=>x!==d):[...chosen,d])}>{weekdays[d]}</button>)}</div></fieldset>}<p className="hint">{editingFromTasks?'Esta alteração vale somente para hoje. A programação dos outros dias e o histórico não serão alterados.':editing==='new'?'Começa hoje. Escolha ao menos um dia.':editingForToday?'Esta edição vale para hoje; o histórico anterior foi preservado.':'Nome e detalhes valem a partir de hoje; os dias agendados alterados entram em vigor amanhã. Histórico anterior preservado.'}</p><div className="row-actions"><button type="button" className="quiet" onClick={()=>{setEditing(null);setEditingFromTasks(false);}}>Cancelar</button><button className="primary" disabled={!chosen.length||!name.trim()||locked}>Salvar tarefa</button></div></form></section></div>}</div>;
 }
-createRoot(document.getElementById('root')).render(<AccountGate>{user=><App key={user?.id||'local'} user={user}/>}</AccountGate>);
+createRoot(document.getElementById('root')).render(<><AccountGate>{user=><App key={user?.id||'local'} user={user}/>}</AccountGate><Analytics /></>);
 if('serviceWorker'in navigator && import.meta.env.PROD)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 
 
@@ -198,4 +199,3 @@ import './checklist.css';
 import './labels.css';
 
 import './redesign.css';
-
