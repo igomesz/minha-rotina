@@ -17,8 +17,20 @@ test('avisa tarefa e etiqueta pelo nome nos 15 minutos anteriores',()=>{
  ];
 
  assert.deepEqual(getTimedTaskReminders(tasks,labels,day,at('12:45')),[
-  {key:'tarefa:english:13:00',title:'Em 15 min: Inglês',body:'Começa às 13:00.'},
-  {key:'etiqueta:study:13:00',title:'Em 15 min: Estudar',body:'Etiqueta marcada para 13:00.'}
+  {key:'tarefa:english:13:00',dedupeKey:'task:english:2026-11-23:lead',title:'Em 15 min: Inglês',body:'Começa às 13:00.',tag:'tarefa-english-2026-11-23'},
+  {key:'etiqueta:study:13:00',dedupeKey:'label:study:2026-11-23:lead',title:'Em 15 min: Estudar',body:'Etiqueta marcada para 13:00.',tag:'etiqueta-study-2026-11-23'}
+ ]);
+});
+
+test('usa o horário de antecedência selecionado para tarefas e etiquetas',()=>{
+ const tasks=[{id:'english',name:'Inglês',time:'13:00'}];
+ const labels=[{id:'study',text:'Estudar',time:'13:00'}];
+ assert.deepEqual(getTimedTaskReminders(tasks,labels,day,at('12:45'),10),[]);
+ assert.deepEqual(getTimedTaskReminders(tasks,labels,day,at('12:50'),10).map(item=>item.title),[
+  'Em 10 min: Inglês','Em 10 min: Estudar'
+ ]);
+ assert.deepEqual(getTimedTaskReminders(tasks,labels,day,at('12:30'),30).map(item=>item.title),[
+  'Em 30 min: Inglês','Em 30 min: Estudar'
  ]);
 });
 
@@ -35,4 +47,10 @@ test('lembrete diário de etiquetas lista os nomes sem horário',()=>{
   {text:'Inglês',time:'13:00'}
  ]),{title:'Importante hoje',body:'Hoje: Leitura · Oração'});
  assert.equal(getUntimedLabelReminder([{text:'Inglês',time:'13:00'}]),null);
+ assert.deepEqual(getUntimedLabelReminder([{text:'Leitura'}],true,day),{
+  title:'Importante hoje',
+  body:'Hoje: Leitura',
+  dedupeKey:'label:daily:2026-11-23',
+  tag:'etiquetas-2026-11-23'
+ });
 });

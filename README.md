@@ -17,8 +17,8 @@ Aplicativo web pessoal para acompanhar a rotina do dia a dia: marque as tarefas 
 - **Urgência das etiquetas:** vermelho para alta, amarelo para média e verde para baixa; etiquetas antigas continuam compatíveis.
 - **Conta própria:** login por e-mail e senha, com os dados na nuvem. O que é marcado no celular aparece no computador.
 - **Amigos:** envie e aceite solicitações por nome de usuário, e-mail ou código de convite. Amigos veem apenas percentuais de conclusão, sequências, horas de Pomodoro e um resumo mensal; tarefas e seus nomes continuam privados também no banco de dados.
-- **Notificações:** com permissão, tarefas e etiquetas com horário avisam pelo nome até 15 minutos antes; etiquetas sem horário aparecem no lembrete do dia. O app também avisa ao fim de etapas do Pomodoro. Lembretes agendados dependem do app estar aberto ou recentemente em segundo plano; não há alarmes garantidos com o navegador fechado ou o celular bloqueado por muito tempo.
-- **Instalável (PWA):** pode ser adicionado à tela inicial do celular e abre como um aplicativo. Notificações diárias com o app fechado exigiriam Web Push e um gatilho de servidor agendado, não incluídos nesta versão.
+- **Notificações:** com permissão, tarefas e etiquetas com horário avisam pelo nome antes do horário configurado; etiquetas sem horário geram um lembrete diário. O app também avisa ao fim de etapas do Pomodoro. Com Web Push configurado, lembretes de tarefas e etiquetas podem chegar mesmo com o app fechado.
+- **Instalável (PWA):** pode ser adicionado à tela inicial do celular e abre como um aplicativo. No iPhone, notificações push exigem iOS 16.4 ou posterior e o app instalado pela opção “Adicionar à Tela de Início” do Safari. Consulte [o guia de configuração do Push](docs/push-notifications-setup.md).
 - **Compartilhamento:** use o botão de compartilhar; se o navegador não oferecer essa opção, o link é copiado.
 - **Gráfico de contribuições do GitHub (opcional):** mostra o gráfico público de quem informar o nome de usuário.
 

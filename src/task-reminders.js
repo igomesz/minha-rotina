@@ -15,34 +15,50 @@ function minutesUntil(day,time,timestamp){
  return (target-current)/60000;
 }
 
-function reminderFor(kind,id,name,time,day,timestamp,details=''){
+function reminderFor(kind,id,name,time,day,timestamp,leadTimeMinutes,details=''){
  const remaining=minutesUntil(day,time,timestamp);
- if(remaining<=0||remaining>15)return null;
+ if(remaining<=0||remaining>leadTimeMinutes)return null;
  const minutes=Math.ceil(remaining);
  return {
   key:`${kind}:${id}:${time}`,
+  dedupeKey:`${kind==='tarefa'?'task':'label'}:${id}:${day}:lead`,
   title:`Em ${minutes} min: ${name}`,
-  body:details||`Começa às ${time}.`
+  body:details||`Começa às ${time}.`,
+  tag:`${kind}-${id}-${day}`
  };
 }
 
-export function getTimedTaskReminders(tasks,labels,day,timestamp=Date.now()){
+export function getTimedTaskReminders(tasks,labels,day,timestamp=Date.now(),leadTimeMinutes=15,importantLabelsEnabled=true){
  const reminders=[];
  for(const task of tasks){
   if(!task.time||task.done)continue;
-  const reminder=reminderFor('tarefa',task.id,task.name,task.time,day,timestamp,task.description||`Começa às ${task.time}.`);
+  const reminder=reminderFor('tarefa',task.id,task.name,task.time,day,timestamp,leadTimeMinutes,task.description||`Começa às ${task.time}.`);
   if(reminder)reminders.push(reminder);
  }
+ if(!importantLabelsEnabled)return reminders;
  for(const label of labels){
   if(!label.time)continue;
-  const reminder=reminderFor('etiqueta',label.id,label.text,label.time,day,timestamp,`Etiqueta marcada para ${label.time}.`);
+  const remaining=minutesUntil(day,label.time,timestamp);
+  if(remaining<=0||remaining>leadTimeMinutes)continue;
+  const reminder={
+   key:`etiqueta:${label.id}:${label.time}`,
+   dedupeKey:`label:${label.id}:${day}:lead`,
+   title:`Em ${Math.ceil(remaining)} min: ${label.text}`,
+   body:`Etiqueta marcada para ${label.time}.`,
+   tag:`etiqueta-${label.id}-${day}`
+  };
   if(reminder)reminders.push(reminder);
  }
  return reminders;
 }
 
-export function getUntimedLabelReminder(labels){
+export function getUntimedLabelReminder(labels,importantLabelsEnabled=true,day=''){
+ if(!importantLabelsEnabled)return null;
  const names=labels.filter(label=>!label.time).map(label=>label.text);
  if(!names.length)return null;
- return {title:'Importante hoje',body:`Hoje: ${names.join(' · ')}`};
+ return {
+  title:'Importante hoje',
+  body:`Hoje: ${names.join(' · ')}`,
+  ...(day?{dedupeKey:`label:daily:${day}`,tag:`etiquetas-${day}`}:{})
+ };
 }
